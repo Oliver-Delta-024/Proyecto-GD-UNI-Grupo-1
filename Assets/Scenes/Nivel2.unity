@@ -4429,13 +4429,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Nivel2
   Menupanel: {fileID: 1743169391}
   BotonMenu: {fileID: 831273963}
-  tiempoTexto: {fileID: 0}
+  tiempoTexto: {fileID: 1544894695}
   panelOverdrive: {fileID: 170788264}
   multiplicadorOverdrive: 2
   soundSlider: {fileID: 831307080}
   masterMixer: {fileID: 24100000, guid: b8d088762a798ac4290f9972d829834d, type: 2}
   pantallaCompletaToggle: {fileID: 611101994}
-  panelContinuar: {fileID: 0}
+  panelContinuar: {fileID: 1058634452}
   generadorDiscos: {fileID: 857517414}
   sistemaEventos: {fileID: 285757089}
   player: {fileID: 235076069}
@@ -4662,7 +4662,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1058634453
 Transform:
   m_ObjectHideFlags: 0

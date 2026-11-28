@@ -579,7 +579,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: disco base
+  m_text: disco rapido
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
   m_sharedMaterial: {fileID: 6686243364190813437, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
@@ -2268,7 +2268,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChecklistItemHover
   previewImage: {fileID: 296598708}
-  itemSprite: {fileID: 5021270861013576194, guid: d7414055e1e0fda49a742122d0e1d55c, type: 3}
+  itemSprite: {fileID: 1349717373806387336, guid: 3a940d25cdc279e4fbccecef0fbf27f3, type: 3}
 --- !u!114 &522666242
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2450,7 +2450,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: disco base
+  m_text: disco pesado
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
   m_sharedMaterial: {fileID: 6686243364190813437, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
@@ -2980,7 +2980,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChecklistItemHover
   previewImage: {fileID: 296598708}
-  itemSprite: {fileID: 5021270861013576194, guid: d7414055e1e0fda49a742122d0e1d55c, type: 3}
+  itemSprite: {fileID: -8902982621904699283, guid: e89b8bf3197c8b142a36057d3730769d, type: 3}
 --- !u!114 &760541689
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3483,7 +3483,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: disco base
+  m_text: disco venenoso
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
   m_sharedMaterial: {fileID: 6686243364190813437, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
@@ -3972,7 +3972,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChecklistItemHover
   previewImage: {fileID: 296598708}
-  itemSprite: {fileID: 5021270861013576194, guid: d7414055e1e0fda49a742122d0e1d55c, type: 3}
+  itemSprite: {fileID: -2438006343973286984, guid: 8406acdde6cf556409439c074e4c9d7b, type: 3}
 --- !u!114 &941626198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4470,7 +4470,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: disco base
+  m_text: disco explosivo
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
   m_sharedMaterial: {fileID: 6686243364190813437, guid: e5a6df103119ee34da76e3fefe18f82e, type: 2}
@@ -5749,7 +5749,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1240520543
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6114,9 +6114,9 @@ RectTransform:
   - {fileID: 517194047}
   m_Father: {fileID: 1382431113}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 650, y: -516}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 180, y: 60}
   m_Pivot: {x: 1, y: 0}
 --- !u!1 &1297188199
@@ -7272,7 +7272,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChecklistItemHover
   previewImage: {fileID: 296598708}
-  itemSprite: {fileID: 5021270861013576194, guid: d7414055e1e0fda49a742122d0e1d55c, type: 3}
+  itemSprite: {fileID: -7272791342355854065, guid: c785b7b5fdf11044e8b456198b4af2ef, type: 3}
 --- !u!114 &1593101193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9833,9 +9833,9 @@ RectTransform:
   - {fileID: 1843430938}
   m_Father: {fileID: 1900346702}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 1600, y: 400}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -320, y: 400}
   m_SizeDelta: {x: 500, y: 100}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &2083089123

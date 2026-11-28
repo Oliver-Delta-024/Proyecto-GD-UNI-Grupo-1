@@ -15,18 +15,18 @@ public class SecuenciaMensaje : MonoBehaviour
     private readonly string[] frasesInicioNormales =
     {
         "Que comience el experimento",
-        "Iniciando prueba n.5827",
-        "Es hora del espectaculo"
+        "Iniciando prueba n.\u00B05827",
+        "Es hora del espect\u00E1culo"
     };
 
-    private const string FraseInicioZero = "Impresioname, Zero";
+    private const string FraseInicioZero = "Impresi\u00F3name, Zero";
 
     private readonly string[,] finalesNormales =
     {
         {
             "Muestra insuficiente",
-            "El experimento termino antes de tiempo",
-            "Se requieren mas datos"
+            "El experimento termin\u00F3 antes de tiempo",
+            "Se requieren m\u00E1s datos"
         },
         {
             "Datos recopilados",
@@ -35,7 +35,7 @@ public class SecuenciaMensaje : MonoBehaviour
         },
         {
             "Resultado prometedor",
-            "La muestra supero las expectativas",
+            "La muestra super\u00F3 las expectativas",
             "Avance significativo"
         },
         {
@@ -50,7 +50,7 @@ public class SecuenciaMensaje : MonoBehaviour
         "Decepcionante como siempre, Zero",
         "Muy mediocre para ti, Zero",
         "Mejoraste algo, Zero",
-        "Esto es lo minimo que esperamos de ti, Zero"
+        "Esto es lo m\u00EDnimo que esperamos de ti, Zero"
     };
 
     private bool rutaZero;

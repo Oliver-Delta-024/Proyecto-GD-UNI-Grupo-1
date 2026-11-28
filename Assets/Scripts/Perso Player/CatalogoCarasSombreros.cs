@@ -239,7 +239,7 @@ public class CatalogoCarasSombreros : MonoBehaviour
 
     private void ResolverSpritesVistaPrevia()
     {
-        Transform canvas = transform.parent;
+        Transform canvas = transform.root;
         Transform vistaPrevia = canvas != null ? canvas.Find("VistaPreviaPlayer") : null;
         if (vistaPrevia == null)
             return;

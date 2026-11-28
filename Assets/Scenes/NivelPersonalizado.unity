@@ -7769,7 +7769,7 @@ MonoBehaviour:
   panelOverdrive: {fileID: 2089651956}
   multiplicadorOverdrive: 2
   generadorDiscos: {fileID: 2106824359}
-  panelContinuar: {fileID: 0}
+  panelContinuar: {fileID: 480980719}
   panelGameOver: {fileID: 617857519}
   textoTiempoFinal: {fileID: 407186734}
   textoNivelFinal: {fileID: 1438127861}

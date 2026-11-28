@@ -1,6 +1,6 @@
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class EscenaCustomPlayer : MonoBehaviour
 {
@@ -45,7 +45,7 @@ public class EscenaCustomPlayer : MonoBehaviour
 
     private void Start()
     {
-        Transform filaCatalogos = transform.Find("BotonesMenuSeleccion");
+        Transform filaCatalogos = transform.Find("Items/BotonesMenuSeleccion");
         Transform botonColorCara = filaCatalogos != null ? filaCatalogos.Find("BotonColorCara") : null;
         Transform botonColorSombrero = filaCatalogos != null ? filaCatalogos.Find("BotonColorSombrero") : null;
         imagenColorCara = botonColorCara != null ? botonColorCara.GetComponent<Image>() : null;

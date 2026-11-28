@@ -3146,9 +3146,9 @@ RectTransform:
   - {fileID: 1330004264}
   m_Father: {fileID: 2125122022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 50, y: -147}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 1, y: 0}
 --- !u!1 &877403024
@@ -5211,22 +5211,22 @@ MonoBehaviour:
   nombre1: {fileID: 505933839}
   tiempo1: {fileID: 269173422}
   nivel1: {fileID: 791516123}
-  puesto2: {fileID: 0}
-  nombre2: {fileID: 0}
-  tiempo2: {fileID: 0}
-  nivel2: {fileID: 0}
-  puesto3: {fileID: 0}
-  nombre3: {fileID: 0}
-  tiempo3: {fileID: 0}
-  nivel3: {fileID: 0}
-  puesto4: {fileID: 0}
-  nombre4: {fileID: 0}
-  tiempo4: {fileID: 0}
-  nivel4: {fileID: 0}
-  puesto5: {fileID: 0}
-  nombre5: {fileID: 0}
-  tiempo5: {fileID: 0}
-  nivel5: {fileID: 0}
+  puesto2: {fileID: 735761804}
+  nombre2: {fileID: 276120813}
+  tiempo2: {fileID: 647235631}
+  nivel2: {fileID: 1616526099}
+  puesto3: {fileID: 1282361102}
+  nombre3: {fileID: 1131458324}
+  tiempo3: {fileID: 913760481}
+  nivel3: {fileID: 1709772814}
+  puesto4: {fileID: 1114043054}
+  nombre4: {fileID: 17451234}
+  tiempo4: {fileID: 2022834301}
+  nivel4: {fileID: 2141586402}
+  puesto5: {fileID: 1947319812}
+  nombre5: {fileID: 1309222724}
+  tiempo5: {fileID: 1072790607}
+  nivel5: {fileID: 1371390555}
 --- !u!1 &1191202545
 GameObject:
   m_ObjectHideFlags: 0
