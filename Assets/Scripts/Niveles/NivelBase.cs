@@ -175,17 +175,17 @@ public abstract class NivelBase : MonoBehaviour
         // PRUEBA DE HABILIDADES
         //==========================================
 
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        if (Input.GetKeyDown(ControlesHabilidades.TeclaTeletransporte))
         {
             player.ActivarTeleport();
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        if (Input.GetKeyDown(ControlesHabilidades.TeclaFreeze))
         {
             player.ActivarRalentizacion();
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha3))
+        if (Input.GetKeyDown(ControlesHabilidades.TeclaMuro))
         {
             player.ActivarMuro();
         }
