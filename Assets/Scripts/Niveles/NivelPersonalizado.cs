@@ -759,7 +759,7 @@ public class NivelPersonalizado : MonoBehaviour
             discos += "Normal, ";
 
         if (PlayerPrefs.GetInt("Disco2", 0) == 1)
-            discos += "R�pido, ";
+            discos += "R\u00E1pido, ";
 
         if (PlayerPrefs.GetInt("Disco3", 0) == 1)
             discos += "Pesado, ";
@@ -787,7 +787,7 @@ public class NivelPersonalizado : MonoBehaviour
         switch (musicaElegida)
         {
             case 0:
-                musica = "Men� Principal";
+                musica = "Men\u00FA Principal";
                 break;
 
             case 1:
@@ -882,7 +882,7 @@ public class NivelPersonalizado : MonoBehaviour
         if (textoResumenMusicaMenu != null)
         {
             textoResumenMusicaMenu.text =
-                "Musica: " + musica;
+                "M\u00FAsica: " + musica;
         }
 
         if (textoResumenEventosMenu != null)
@@ -911,7 +911,7 @@ public class NivelPersonalizado : MonoBehaviour
         if (textoResumenMusicaGameOver != null)
         {
             textoResumenMusicaGameOver.text =
-                "Musica: " + musica;
+                "M\u00FAsica: " + musica;
         }
 
         if (textoResumenEventosGameOver != null)

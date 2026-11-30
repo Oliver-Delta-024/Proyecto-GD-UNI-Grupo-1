@@ -5,6 +5,7 @@ using TMPro;
 public class SecuenciaMensaje : MonoBehaviour
 {
     private const string ClaveRutaZeroAnterior = "PartidaRutaZero";
+    private static readonly Color ColorFraseZero = new Color32(255, 215, 0, 255);
     private string claveRutaZero = ClaveRutaZeroAnterior;
 
     [SerializeField] private TMP_Text textoMensaje;
@@ -54,13 +55,17 @@ public class SecuenciaMensaje : MonoBehaviour
     };
 
     private bool rutaZero;
+    private Color colorOriginalTexto = Color.white;
 
     private void Awake()
     {
         rutaZero = PlayerPrefs.GetInt(claveRutaZero, 0) == 1;
 
         if (textoMensaje != null)
+        {
+            colorOriginalTexto = textoMensaje.color;
             textoMensaje.gameObject.SetActive(false);
+        }
     }
 
     public void ConfigurarPrefijoRutaZero(string prefijoNivel)
@@ -159,6 +164,7 @@ public class SecuenciaMensaje : MonoBehaviour
 
     private IEnumerator Escribir(string frase)
     {
+        textoMensaje.color = rutaZero ? ColorFraseZero : colorOriginalTexto;
         textoMensaje.text = "";
 
         for (int i = 0; i < frase.Length; i++)
