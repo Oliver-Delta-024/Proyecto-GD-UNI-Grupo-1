@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class Player : MonoBehaviour
 {
@@ -58,11 +59,11 @@ public class Player : MonoBehaviour
     [SerializeField]
     private float distanciaMuro = 1.2f;
 
-    const float xmin = -14f;//se debe cambiar
-    const float xmax = 14f;//se debe cambiar
+    const float xmin = -15.3f;//se debe cambiar
+    const float xmax = 15.3f;//se debe cambiar
 
-    const float ymin = -8f;//se debe cambiar
-    const float ymax = 8f;//se debe cambiar
+    const float ymin = -8.5f;//se debe cambiar
+    const float ymax = 8.5f;//se debe cambiar
 
     [SerializeField]
     private float anchoMuro = 4.515f;
@@ -160,6 +161,9 @@ public class Player : MonoBehaviour
     [SerializeField] private Image iconoTeleport;
     [SerializeField] private Image iconoSlow;
     [SerializeField] private Image iconoMuro;
+    [SerializeField] private TMP_Text contadorTeleport;
+    [SerializeField] private TMP_Text contadorSlow;
+    [SerializeField] private TMP_Text contadorMuro;
 
     private Color colorOriginalTeleport;
     private Color colorOriginalSlow;
@@ -223,6 +227,18 @@ public class Player : MonoBehaviour
             colorOriginalMuro,
             muroDisponible,
             cooldownMuro);
+
+        ActualizarContadorCooldown(contadorTeleport, teleportDisponible, cooldownTeleport);
+        ActualizarContadorCooldown(contadorSlow, slowDisponible, cooldownSlow);
+        ActualizarContadorCooldown(contadorMuro, muroDisponible, cooldownMuro);
+    }
+
+    private void ActualizarContadorCooldown(TMP_Text contador, bool disponible, float cooldown)
+    {
+        if (contador == null)
+            return;
+
+        contador.text = disponible ? string.Empty : Mathf.CeilToInt(Mathf.Max(0f, cooldown)).ToString();
     }
 
     //==================================================

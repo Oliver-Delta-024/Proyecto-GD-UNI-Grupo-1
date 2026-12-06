@@ -25,6 +25,10 @@ public class ControlesHabilidades : MonoBehaviour
     [SerializeField] private TMP_Text textoInstruccionesMuro;
 
     private int habilidadEsperandoTecla = -1;
+    private int frameEscapeConsumido = -1;
+
+    public bool EsperandoAsignacion => habilidadEsperandoTecla >= 0;
+    public bool EscapeConsumidoEsteFrame => frameEscapeConsumido == Time.frameCount;
 
     public static KeyCode TeclaTeletransporte => LeerTecla(ClaveTeletransporte, TeclasBase[0]);
     public static KeyCode TeclaFreeze => LeerTecla(ClaveFreeze, TeclasBase[1]);
@@ -42,8 +46,7 @@ public class ControlesHabilidades : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            habilidadEsperandoTecla = -1;
-            ActualizarTextos();
+            CancelarAsignacionPorEscape();
             return;
         }
 
@@ -70,6 +73,16 @@ public class ControlesHabilidades : MonoBehaviour
     public void AsignarTeclaTeletransporte() => IniciarAsignacion(0);
     public void AsignarTeclaFreeze() => IniciarAsignacion(1);
     public void AsignarTeclaMuro() => IniciarAsignacion(2);
+
+    public void CancelarAsignacionPorEscape()
+    {
+        if (!EsperandoAsignacion)
+            return;
+
+        habilidadEsperandoTecla = -1;
+        frameEscapeConsumido = Time.frameCount;
+        ActualizarTextos();
+    }
 
     public void RestablecerTeclas()
     {

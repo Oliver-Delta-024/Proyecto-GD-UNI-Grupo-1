@@ -54,6 +54,8 @@ public class SecuenciaMensaje : MonoBehaviour
         "Esto es lo m\u00EDnimo que esperamos de ti, Zero"
     };
 
+    public bool IntroduccionActiva { get; private set; }
+
     private bool rutaZero;
     private Color colorOriginalTexto = Color.white;
 
@@ -87,6 +89,7 @@ public class SecuenciaMensaje : MonoBehaviour
 
     private IEnumerator EscribirIntroduccion()
     {
+        IntroduccionActiva = true;
         int tirada = Random.Range(0, 100);
         rutaZero = tirada == 0;
 
@@ -114,6 +117,8 @@ public class SecuenciaMensaje : MonoBehaviour
 
         while (Time.realtimeSinceStartup - instanteInicio < duracionInicio)
             yield return null;
+
+        IntroduccionActiva = false;
 
         if (textoMensaje != null)
             textoMensaje.gameObject.SetActive(false);

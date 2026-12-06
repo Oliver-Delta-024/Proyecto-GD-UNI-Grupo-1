@@ -67,6 +67,12 @@ public class EscenaCustomPlayer : MonoBehaviour
         ActualizarMuestrasColoresAccesorios();
     }
 
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+            VolverMenu();
+    }
+
     private void OnDestroy()
     {
         if (camaraVistaPrevia != null)

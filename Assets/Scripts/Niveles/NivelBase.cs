@@ -13,6 +13,7 @@ public abstract class NivelBase : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public GameObject Menupanel;
     public GameObject BotonMenu;
+    private AudioSource audioMusica;
 
     // Tema de Tiempo
     public TextMeshProUGUI tiempoTexto;
@@ -65,6 +66,10 @@ public abstract class NivelBase : MonoBehaviour
     //Metodo para Contar el Tiempo
     protected virtual void Start() 
     {
+        GameObject musicManager = GameObject.Find("MusicManager");
+        if (musicManager != null)
+            audioMusica = musicManager.GetComponent<AudioSource>();
+
         if (secuenciaMensajes != null)
             secuenciaMensajes.ConfigurarPrefijoRutaZero(PrefijoGuardadoDiscos);
 
@@ -90,6 +95,7 @@ public abstract class NivelBase : MonoBehaviour
 
             // Mostrar panel
             panelContinuar.SetActive(true);
+            DetenerMusica();
 
             // Calcular el siguiente evento
             SiguienteEvento = Mathf.Floor(tiempo / 45f) * 45f + 45f;
@@ -143,6 +149,24 @@ public abstract class NivelBase : MonoBehaviour
     
     protected virtual void Update() 
     {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (secuenciaMensajes != null && secuenciaMensajes.IntroduccionActiva)
+                return;
+
+            if (panelContinuar != null && panelContinuar.activeInHierarchy)
+                return;
+
+            if (panelGameOver != null && panelGameOver.activeInHierarchy)
+                VolverMenuGameOver();
+            else if (Menupanel != null && Menupanel.activeInHierarchy)
+                VolverAlNivel();
+            else
+                OpenMenuPanel();
+
+            return;
+        }
+
         if (!juegoPausado)
         {
             tiempo += Time.deltaTime;
@@ -213,6 +237,30 @@ public abstract class NivelBase : MonoBehaviour
     }
 
 
+    private void DetenerMusica()
+    {
+        if (audioMusica != null)
+            audioMusica.Stop();
+    }
+
+    private void PausarMusica()
+    {
+        if (audioMusica != null && audioMusica.isPlaying)
+            audioMusica.Pause();
+    }
+
+    private void ReanudarMusica()
+    {
+        if (audioMusica != null && !audioMusica.isPlaying)
+            audioMusica.UnPause();
+    }
+
+    private void ReproducirMusica()
+    {
+        if (audioMusica != null && !audioMusica.isPlaying)
+            audioMusica.Play();
+    }
+
     //Boton para abrir el panel
     public void OpenMenuPanel()
     {
@@ -220,6 +268,7 @@ public abstract class NivelBase : MonoBehaviour
 
         BotonMenu.SetActive(false);
         Time.timeScale = 0f;
+        PausarMusica();
         Menupanel.SetActive(true);
     }
 
@@ -229,6 +278,7 @@ public abstract class NivelBase : MonoBehaviour
         Menupanel.SetActive(false);
         Time.timeScale = 1f;
         BotonMenu.SetActive(true);
+        ReanudarMusica();
     }
 
     public void TerminarPartida()
@@ -285,6 +335,7 @@ public abstract class NivelBase : MonoBehaviour
 
         juegoPausado = false;
         panelContinuar.SetActive(false);
+        ReproducirMusica();
 
         sistemaEventos.ReiniciarEvento();
         tiempo = 0f;
@@ -316,6 +367,7 @@ public abstract class NivelBase : MonoBehaviour
         panelContinuar.SetActive(false);
         juegoPausado = false;
         BotonMenu.SetActive(true);
+        ReproducirMusica();
     }
 
     public void VolveryGuardar() 
@@ -334,6 +386,7 @@ public abstract class NivelBase : MonoBehaviour
         sistemaEventos.ReiniciarEvento();
         player.PausarJugador();
         Time.timeScale = 0f;
+        DetenerMusica();
 
         string nombreJugador = PlayerPrefs.GetString("NombreJugador");
         int tiempoFinal = Mathf.FloorToInt(tiempo);

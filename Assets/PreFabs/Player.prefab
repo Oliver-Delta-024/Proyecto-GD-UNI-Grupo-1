@@ -150,7 +150,7 @@ MonoBehaviour:
   distanciaTeleport: 4
   prefabMuro: {fileID: 6185218737740318306, guid: 29bb1aa4e7cb0c74daa8ab8fba9a4a4c, type: 3}
   distanciaMuro: 1.2
-  anchoMuro: 2.114
+  anchoMuro: 2.7
   vidasMaximas: 3
   duracionInmunidad: 2
   cooldownGeneral: 10
@@ -160,6 +160,9 @@ MonoBehaviour:
   iconoTeleport: {fileID: 0}
   iconoSlow: {fileID: 0}
   iconoMuro: {fileID: 0}
+  contadorTeleport: {fileID: 0}
+  contadorSlow: {fileID: 0}
+  contadorMuro: {fileID: 0}
   colorCooldown: {r: 0.25, g: 0.25, b: 0.25, a: 1}
   imagenVidas: {fileID: 0}
   sprite3Vidas: {fileID: -996489646425037324, guid: 1c26d249830919d48b88db013224d2ac, type: 3}

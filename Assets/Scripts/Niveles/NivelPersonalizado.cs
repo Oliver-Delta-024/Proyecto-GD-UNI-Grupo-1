@@ -200,6 +200,8 @@ public class NivelPersonalizado : MonoBehaviour
 
         int musicaGuardada = PlayerPrefs.GetInt("MusicaElegida", 1);
         PonerMusica(musicaGuardada);
+        if (continuar)
+            DetenerMusica();
 
         float decibelios = Mathf.Log10(volumenGuardado) * 20;
         masterMixer.SetFloat("MasterVolume", decibelios);
@@ -225,6 +227,26 @@ public class NivelPersonalizado : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (secuenciaMensajes != null && secuenciaMensajes.IntroduccionActiva)
+                return;
+
+            if (panelContinuar != null && panelContinuar.activeInHierarchy)
+                return;
+
+            if (panelGameOver != null && panelGameOver.activeInHierarchy)
+                VolverMenuGameOver();
+            else if (MenuEditar != null && MenuEditar.activeInHierarchy)
+                VolverAlNivelDesdeEditar();
+            else if (Menupanel != null && Menupanel.activeInHierarchy)
+                VolverAlNivel();
+            else
+                OpenMenuPanel();
+
+            return;
+        }
+
         if (!juegoPausado)
         {
             tiempo += Time.deltaTime;
@@ -270,6 +292,30 @@ public class NivelPersonalizado : MonoBehaviour
         PlayerPrefs.SetFloat("VolumenDelJuego", volumen);
         PlayerPrefs.Save();
         Debug.Log("El volumen actual en dB es: " + decibelios);
+    }
+
+    private void DetenerMusica()
+    {
+        if (audioSource != null)
+            audioSource.Stop();
+    }
+
+    private void PausarMusica()
+    {
+        if (audioSource != null && audioSource.isPlaying)
+            audioSource.Pause();
+    }
+
+    private void ReanudarMusica()
+    {
+        if (audioSource != null && !audioSource.isPlaying)
+            audioSource.UnPause();
+    }
+
+    private void ReproducirMusica()
+    {
+        if (audioSource != null && !audioSource.isPlaying)
+            audioSource.Play();
     }
 
     public void PonerMusica(int indiceMusica)
@@ -387,6 +433,7 @@ public class NivelPersonalizado : MonoBehaviour
         BotonMenu.SetActive(false);
         BotonEditar.SetActive(false);
         Time.timeScale = 0f;
+        PausarMusica();
         // Actualizar resumen
         MostrarResumenConfiguracion();
 
@@ -407,6 +454,7 @@ public class NivelPersonalizado : MonoBehaviour
 
         // Continuar juego
         Time.timeScale = 1f;
+        ReanudarMusica();
     }
 
     //Boton para abrir el panel
@@ -417,6 +465,7 @@ public class NivelPersonalizado : MonoBehaviour
         BotonMenu.SetActive(false);
         BotonEditar.SetActive(false);
         Time.timeScale = 0f;
+        PausarMusica();
         Menupanel.SetActive(true);
     }
 
@@ -448,6 +497,7 @@ public class NivelPersonalizado : MonoBehaviour
         Time.timeScale = 1f;
         BotonMenu.SetActive(true);
         BotonEditar.SetActive(true);
+        ReanudarMusica();
     }
 
     public void TerminarPartida()
@@ -586,6 +636,7 @@ public class NivelPersonalizado : MonoBehaviour
 
         BotonMenu.SetActive(true);
         BotonEditar.SetActive(true);
+        ReproducirMusica();
     }
 
     // VOLVER Y GUARDAR / MENU
@@ -615,6 +666,7 @@ public class NivelPersonalizado : MonoBehaviour
         sistemaEventos.ReiniciarEvento();
         player.PausarJugador();
         Time.timeScale = 0f;
+        DetenerMusica();
 
         string nombreJugador = PlayerPrefs.GetString("NombreJugador");
         int tiempoFinal = Mathf.FloorToInt(tiempo);

@@ -912,6 +912,12 @@ public class RankingMundial : MonoBehaviour
             nivel.text = "";
     }
 
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+            VolverMenu();
+    }
+
     public void VolverMenu()
     {
         SceneManager.LoadScene("MainMenu");

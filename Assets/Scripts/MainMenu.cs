@@ -38,6 +38,46 @@ public class MainMenu : MonoBehaviour
     int[] niveles = new int[6];
     string[] tiposNivel = new string[6];
 
+    private void Update()
+    {
+        if (!Input.GetKeyDown(KeyCode.Escape))
+            return;
+
+        ControlesHabilidades controles = GetComponent<ControlesHabilidades>();
+        if (controles != null)
+        {
+            if (controles.EscapeConsumidoEsteFrame)
+                return;
+
+            if (controles.EsperandoAsignacion)
+            {
+                controles.CancelarAsignacionPorEscape();
+                return;
+            }
+        }
+
+        if (EstaActivo(panelNombre))
+        {
+            panelNombre.SetActive(false);
+            mainMenu.SetActive(true);
+        }
+        else if (EstaActivo(panelSinNombre))
+            panelSinNombre.SetActive(false);
+        else if (EstaActivo(opcionesMenu))
+            VolverMenuOpciones();
+        else if (EstaActivo(rankingmenu))
+            VolverMenuRanking();
+        else if (EstaActivo(Menuniveles))
+            VolverMenuNiveles();
+        else if (EstaActivo(MenuInstrucciones))
+            BotonVolverMenuInstrucciones();
+    }
+
+    private static bool EstaActivo(GameObject panel)
+    {
+        return panel != null && panel.activeInHierarchy;
+    }
+
     //Cuando empieza el juego:
     void Start()
     {
@@ -342,6 +382,12 @@ public class MainMenu : MonoBehaviour
 
     public void GuardarNombre()
     {
+        FiltroNombreJugador filtroNombre = GetComponent<FiltroNombreJugador>();
+        if (filtroNombre != null && !filtroNombre.ValidarNombre())
+        {
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(inputNombre.text))
         {
             return;
