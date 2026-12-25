@@ -396,6 +396,22 @@ public class ConfiguradorNivelPersonalizado : MonoBehaviour
         }
     }
 
+    [SerializeField] private GameObject avisoPerderRanking;
+    private bool confirmado;
+
+    public void ConfirmarEdicionLocal()
+    {
+        confirmado = true;
+        if (avisoPerderRanking != null) avisoPerderRanking.SetActive(false);
+        try { CrearNivel(); }
+        finally { confirmado = false; }
+    }
+
+    public void CancelarEdicionLocal()
+    {
+        if (avisoPerderRanking != null) avisoPerderRanking.SetActive(false);
+    }
+
     public void CrearNivel()
     {
         // Ocultar mensaje anterior
@@ -503,6 +519,25 @@ public class ConfiguradorNivelPersonalizado : MonoBehaviour
         Debug.Log("========================================");
 
         // === NUEVO: GUARDAR LA CONFIGURACIÓN ANTES DE CREAR EL NIVEL ===
+        if (modoEdicion)
+        {
+            var nueva = new ConfiguracionRankingPersonalizado(
+                ConfiguracionRankingPersonalizado.Mascara(disco1.isOn, disco2.isOn, disco3.isOn, disco4.isOn, disco5.isOn),
+                ConfiguracionRankingPersonalizado.Mascara(eventoOverdrive.isOn, eventoBlackout.isOn),
+                ConfiguracionRankingPersonalizado.Mascara(generadorCentro.isOn, generadorIzquierdaArriba.isOn,
+                    generadorIzquierdaAbajo.isOn, generadorDerechaArriba.isOn, generadorDerechaAbajo.isOn));
+            string id = PlayerPrefs.GetString(RunIdV2Lifecycle.PreferenceKeyForMode("Personalizado"), "");
+            if (ConfiguracionRankingPersonalizado.Actual().Elegible(id) && !nueva.Elegible(id))
+            {
+                if (!confirmado)
+                {
+                    if (avisoPerderRanking != null) avisoPerderRanking.SetActive(true);
+                    else MostrarErrorParte2("Falta conectar el aviso de pérdida del ranking online.");
+                    return;
+                }
+                ConfiguracionRankingPersonalizado.Invalidar();
+            }
+        }
         GuardarConfiguracion();
 
         if (modoEdicion)
@@ -621,7 +656,7 @@ public class ConfiguradorNivelPersonalizado : MonoBehaviour
 
     public void VolverMenu()
     {
-        PlayerPrefs.SetInt("AbrirMenuNiveles", 1);
+        MainMenu.PrepararRegreso(MainMenu.Destino.Especiales);
 
         //PlayerPrefs.Save();
 

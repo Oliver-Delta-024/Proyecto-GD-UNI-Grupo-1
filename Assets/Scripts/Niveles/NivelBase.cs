@@ -304,7 +304,7 @@ public abstract class NivelBase : MonoBehaviour
             secuenciaMensajes.GuardarRutaZero();
 
         // Regresar al men� de niveles
-        PlayerPrefs.SetInt("AbrirMenuNiveles", 1);
+        MainMenu.PrepararRegreso(MainMenu.Destino.Normales);
 
         SceneManager.LoadScene("MainMenu");
     }
@@ -372,7 +372,7 @@ public abstract class NivelBase : MonoBehaviour
 
     public void VolveryGuardar() 
     {
-        PlayerPrefs.SetInt("AbrirMenuNiveles", 1);
+        MainMenu.PrepararRegreso(MainMenu.Destino.Normales);
         SceneManager.LoadScene("MainMenu");
     }
 
@@ -412,6 +412,12 @@ public abstract class NivelBase : MonoBehaviour
         textoNivelFinal.text = NivelActual.ToString();
         if (secuenciaMensajes != null)
             secuenciaMensajes.MostrarMensajeFinal(tiempo);
+        if (!RankingV3Cliente.RegistroHabilitado)
+        {
+            Debug.Log("Ranking V3 en modo lectura. Resultado local conservado, sin envío.");
+            return;
+        }
+
         if (RankingOnline.Instancia == null)
         {
             Debug.LogWarning("Game Over -> RankingOnline no encontrado. Solo se guardo el resultado local.");
@@ -419,17 +425,16 @@ public abstract class NivelBase : MonoBehaviour
         }
 
         Stopwatch cronometro = Stopwatch.StartNew();
-        bool registrado = await RankingOnline.Instancia.RegistrarPartida(
+        var resultadoRegistro = await RankingOnline.Instancia.RegistrarPartida(
             nombreJugador,
             tiempoFinal,
             NombreNivel);
         cronometro.Stop();
 
-        Debug.Log("Game Over -> Registro V2/V1 terminado en " + cronometro.ElapsedMilliseconds + " ms.");
-        if (!registrado)
-        {
-            Debug.LogWarning("Game Over -> No se pudo registrar la partida; el resultado local se conserva.");
-        }
+        if (resultadoRegistro == RankingV3Cliente.ResultadoRegistro.Procesado)
+            Debug.Log("Game Over -> Registro V3 terminado en " + cronometro.ElapsedMilliseconds + " ms.");
+        else
+            Debug.LogWarning("Game Over -> No se pudo registrar la partida. El resultado local se conserva.");
     }
 
     //Pantalla Game Over
@@ -495,9 +500,7 @@ public abstract class NivelBase : MonoBehaviour
         // Abrir men� de niveles
         //------------------------------------------
 
-        PlayerPrefs.SetInt(
-            "AbrirMenuNiveles",
-            1);
+        MainMenu.PrepararRegreso(MainMenu.Destino.Normales);
 
         PlayerPrefs.Save();
 

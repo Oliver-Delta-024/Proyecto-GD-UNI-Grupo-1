@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -14,13 +15,11 @@ public class RankingMundial : MonoBehaviour
     // CONFIGURACI�N
     //==================================================
 
-    [Header("Leaderboard")]
 
     // Cantidad de resultados mostrados por p�gina.
     private const int ResultadosPorPagina = 5;
-    private const int MaxResultadosV1 = 50;
-    private const int MaxResultadosSnapshotV2 = 50;
 
+    [Header("Leaderboard")]
     [SerializeField]
     private AudioMixer masterMixer;
 
@@ -173,43 +172,34 @@ public class RankingMundial : MonoBehaviour
     // P�gina actual.
     private int paginaActual = 0;
     private int cantidadPaginas = 0;
-    private List<RankingOnline.ResultadoRanking> resultados =
-        new List<RankingOnline.ResultadoRanking>();
-    private List<RankingOnline.ResultadoRanking> resultadosFiltrados =
-        new List<RankingOnline.ResultadoRanking>();
-    private List<RankingOnline.ResultadoRanking> snapshotV2 =
-        new List<RankingOnline.ResultadoRanking>();
+    [Header("Pestañas V3")]
+    [SerializeField] private Button filtroNormal;
+    [SerializeField] private Button filtroEspecial;
+    [SerializeField] private Button botonFiltrosAvanzadosPersonalizado;
+    [SerializeField] private GameObject filtrosAvanzadosPersonalizado;
+    [SerializeField] private TMP_Text estadoRanking;
+    [Header("Apariencia de las dos categorias")]
+    [SerializeField] private TMP_Text textoNormal;
+    [SerializeField] private TMP_Text textoEspecial;
+    [SerializeField] private Color colorTextoActivo = Color.black;
+    [SerializeField] private Color colorTextoInactivo = Color.white;
+    [SerializeField, Min(0f)] private float duracionTransicion = 0.1f;
 
-    // Tiempo m�nimo seleccionado.
+    [Header("Coincidencia exacta por grupo (opcional)")]
+    [SerializeField] private Toggle filtrarDiscos;
+    [SerializeField] private Toggle[] discos = new Toggle[5];
+    [SerializeField] private Toggle filtrarEventos;
+    [SerializeField] private Toggle[] eventos = new Toggle[2];
+    [SerializeField] private Toggle filtrarGeneradores;
+    [SerializeField] private Toggle[] generadores = new Toggle[5];
 
-    // Bloqueo de anticlicks
-    private bool actualizacionEnCurso = false;
-
-    //==================================================
-    // INICIO
-    //==================================================
+    private readonly List<RankingOnline.ResultadoRanking> snapshot = new List<RankingOnline.ResultadoRanking>();
+    private bool actualizacionEnCurso, especiales;
+    private int consulta;
+    private ColorBlock coloresNormal, coloresEspecial;
 
     private void Start()
     {
-        // ---------------------------------------------
-        // VALORES INICIALES
-        // ---------------------------------------------
-
-        if (inputMinutos != null)
-        {
-            inputMinutos.text = "00";
-        }
-
-        if (inputSegundos != null)
-        {
-            inputSegundos.text = "00";
-        }
-
-        if (avisoTiempoInvalido != null)
-        {
-            avisoTiempoInvalido.SetActive(false);
-        }
-
         // ---------------------------------------------
         // BOT�N FILTRAR
         // ---------------------------------------------
@@ -256,7 +246,22 @@ public class RankingMundial : MonoBehaviour
         // CARGAR RANKING INICIAL
         // ---------------------------------------------
 
-        ActualizarRanking();
+        if (filtroNormal != null)
+        {
+            coloresNormal = filtroNormal.colors;
+            textoNormal = PrepararTexto(filtroNormal, textoNormal);
+            filtroNormal.onClick.AddListener(() => Seleccionar(false));
+        }
+        if (filtroEspecial != null)
+        {
+            coloresEspecial = filtroEspecial.colors;
+            textoEspecial = PrepararTexto(filtroEspecial, textoEspecial);
+            filtroEspecial.onClick.AddListener(() => Seleccionar(true));
+        }
+        if (botonFiltrosAvanzadosPersonalizado != null)
+            botonFiltrosAvanzadosPersonalizado.onClick.AddListener(AlternarFiltrosAvanzados);
+        if (filtroNivel != null) filtroNivel.onValueChanged.AddListener(_ => CambiarNivel());
+        Seleccionar(false);
 
         float volumenGuardado = PlayerPrefs.GetFloat("VolumenDelJuego", 1f);
 
@@ -273,35 +278,185 @@ public class RankingMundial : MonoBehaviour
     // ACTUALIZAR RANKING
     //==================================================
 
-    public async void ActualizarRanking()
+    private Button bajoCursor, pulsado;
+
+    private TMP_Text PrepararTexto(Button boton, TMP_Text texto)
     {
-        if (!ValidarFiltroTiempo()) return;
-        int paginaAnterior = paginaActual;
-        paginaActual = 0;
-        if (!await CargarPaginaActualAsync()) paginaActual = paginaAnterior;
+        if (texto == null) texto = boton.GetComponentInChildren<TMP_Text>(true);
+        if (texto == null) return null;
+
+        // El color final se aplica como tinte sobre una base blanca.
+        texto.color = Color.white;
+        var eventos = boton.GetComponent<EventTrigger>();
+        if (eventos == null) eventos = boton.gameObject.AddComponent<EventTrigger>();
+
+        void Escuchar(EventTriggerType tipo, Action cambio)
+        {
+            var entrada = new EventTrigger.Entry { eventID = tipo };
+            entrada.callback.AddListener(_ =>
+            {
+                cambio();
+                ActualizarTextos();
+            });
+            eventos.triggers.Add(entrada);
+        }
+
+        Escuchar(EventTriggerType.PointerEnter, () => bajoCursor = boton);
+        Escuchar(EventTriggerType.PointerExit, () => { if (bajoCursor == boton) bajoCursor = null; });
+        Escuchar(EventTriggerType.PointerDown, () => pulsado = boton);
+        Escuchar(EventTriggerType.PointerUp, () => pulsado = null);
+        return texto;
     }
 
-    public async void FiltrarRanking()
+    private void ActualizarTextos()
+    {
+        PintarTexto(filtroNormal, textoNormal, !especiales);
+        PintarTexto(filtroEspecial, textoEspecial, especiales);
+    }
+
+    private void PintarTexto(Button boton, TMP_Text texto, bool activo)
+    {
+        if (boton == null || texto == null) return;
+        bool resaltado = activo || bajoCursor == boton || pulsado == boton;
+        texto.CrossFadeColor(resaltado ? colorTextoActivo : colorTextoInactivo,
+            duracionTransicion, true, true);
+    }
+
+    private void Pintar(Button boton, ColorBlock colores, bool activo)
+    {
+        if (boton == null) return;
+        colores.fadeDuration = duracionTransicion;
+        if (activo)
+            colores.normalColor = colores.highlightedColor = colores.pressedColor = colores.selectedColor;
+        else
+            colores.selectedColor = colores.normalColor;
+        boton.colors = colores;
+    }
+
+    private void Seleccionar(bool especial)
+    {
+        if (filtrosAplicados.nivel != null && especiales == especial) return;
+
+        especiales = especial;
+        if (inputMinutos != null) inputMinutos.SetTextWithoutNotify("00");
+        if (inputSegundos != null) inputSegundos.SetTextWithoutNotify("00");
+        if (avisoTiempoInvalido != null) avisoTiempoInvalido.SetActive(false);
+        Pintar(filtroNormal, coloresNormal, !especial);
+        Pintar(filtroEspecial, coloresEspecial, especial);
+        ActualizarTextos();
+        if (filtroNivel != null)
+        {
+            filtroNivel.ClearOptions();
+            filtroNivel.AddOptions(especial ? new List<string> { "Personalizado" } :
+                new List<string> { "Todos", "Nivel 1", "Nivel 2", "Nivel 3" });
+            filtroNivel.SetValueWithoutNotify(0);
+            filtroNivel.RefreshShownValue();
+        }
+        CambiarNivel();
+        FiltrarRanking();
+    }
+
+    private bool EsPersonalizado => especiales && ObtenerNivelSeleccionado() == "Personalizado";
+
+    private void CambiarNivel()
+    {
+        CerrarFiltrosAvanzados();
+        if (botonFiltrosAvanzadosPersonalizado != null)
+            botonFiltrosAvanzadosPersonalizado.gameObject.SetActive(EsPersonalizado && filtrosAvanzadosPersonalizado != null);
+    }
+
+    private void AlternarFiltrosAvanzados()
+    {
+        if (EsPersonalizado && filtrosAvanzadosPersonalizado != null)
+            filtrosAvanzadosPersonalizado.SetActive(!filtrosAvanzadosPersonalizado.activeSelf);
+    }
+
+    public void CerrarFiltrosAvanzados()
+    {
+        if (filtrosAvanzadosPersonalizado != null)
+            filtrosAvanzadosPersonalizado.SetActive(false);
+    }
+
+    private static bool LeerGrupo(Toggle aplicar, Toggle[] opciones, int longitud, out int? valor)
+    {
+        valor = null;
+        if (aplicar == null || !aplicar.isOn) return true;
+        if (opciones == null || opciones.Length != longitud || Array.Exists(opciones, t => t == null))
+            return false;
+        valor = ConfiguracionRankingPersonalizado.Mascara(Array.ConvertAll(opciones, t => t.isOn));
+        return true;
+    }
+
+    private void Estado(string mensaje)
+    {
+        if (estadoRanking != null) estadoRanking.text = mensaje;
+        else if (textoPagina != null && mensaje.Length > 0) textoPagina.text = mensaje;
+    }
+
+    private (string nivel, int minimo, int? discos, int? eventos, int? generadores) filtrosAplicados;
+
+    public void FiltrarRanking()
     {
         if (!ValidarFiltroTiempo()) return;
-        if (RankingOnline.Instancia != null && !RankingOnline.Instancia.UsarMostrarRankingV2)
+        string nivel = ObtenerNivelSeleccionado();
+        int? d = null, e = null, g = null;
+        if (especiales && nivel != "Personalizado")
         {
-            paginaActual = 0;
-            FiltrarRankingInterno();
-            MostrarPaginaV1();
+            Estado("Especial no disponible");
+            return;
+        }
+        if (nivel == "Personalizado" &&
+            (!LeerGrupo(filtrarDiscos, discos, 5, out d) || d == 0 ||
+             !LeerGrupo(filtrarEventos, eventos, 2, out e) ||
+             !LeerGrupo(filtrarGeneradores, generadores, 5, out g) ||
+             (g.HasValue && !ConfiguracionRankingPersonalizado.GeneradoresValidos(g.Value))))
+        {
+            Estado("Revisa los filtros de Personalizado");
             return;
         }
 
-        int paginaAnterior = paginaActual;
-        paginaActual = 0;
-        if (!await CargarPaginaActualAsync()) paginaActual = paginaAnterior;
+        filtrosAplicados = (nivel, ObtenerTiempoMinimo(), d, e, g);
+        ActualizarRanking();
     }
 
-    // FILTRAR RANKING
-    //==================================================
-
-    // OBTENER NIVEL SELECCIONADO
-    //==================================================
+    public async void ActualizarRanking()
+    {
+        var filtro = filtrosAplicados;
+        if (filtro.nivel == null) return;
+        int solicitud = ++consulta;
+        snapshot.Clear();
+        paginaActual = 0;
+        MostrarPagina();
+        actualizacionEnCurso = true;
+        EstablecerControlesDuranteCarga(true);
+        Estado("Cargando...");
+        try
+        {
+            var respuesta = await RankingV3Cliente.Consultar(filtro.nivel, filtro.minimo,
+                filtro.discos, filtro.eventos, filtro.generadores);
+            if (this == null || solicitud != consulta) return;
+            if (respuesta?.resultados == null)
+            {
+                Estado("Sin conexión al ranking");
+                return;
+            }
+            snapshot.AddRange(respuesta.resultados);
+            MostrarPagina();
+            Estado(snapshot.Count == 0 ? "Sin resultados" : "");
+        }
+        catch (Exception)
+        {
+            if (this != null && solicitud == consulta) Estado("Error al cargar el ranking");
+        }
+        finally
+        {
+            if (this != null && solicitud == consulta)
+            {
+                actualizacionEnCurso = false;
+                EstablecerControlesDuranteCarga(false);
+            }
+        }
+    }
 
     private string ObtenerNivelSeleccionado()
     {
@@ -344,77 +499,6 @@ public class RankingMundial : MonoBehaviour
     // PAGINACI�N
     //==================================================
 
-    private async Task<bool> CargarPaginaActualAsync()
-    {
-        if (actualizacionEnCurso) return false;
-
-        RankingOnline rankingOnline = RankingOnline.Instancia;
-        if (rankingOnline == null)
-        {
-            Debug.LogWarning("RankingMundial -> RankingOnline no encontrado.");
-            return false;
-        }
-
-        actualizacionEnCurso = true;
-        EstablecerControlesDuranteCarga(true);
-
-        try
-        {
-            int paginaSolicitada = Mathf.Max(1, paginaActual + 1);
-            if (!rankingOnline.UsarMostrarRankingV2)
-            {
-                RankingOnline.RespuestaRanking respuestaV1 =
-                    await rankingOnline.ObtenerRanking("", 0, 1, MaxResultadosV1, false);
-
-                if (respuestaV1 == null)
-                {
-                    Debug.LogWarning("RankingMundial -> No se pudo cargar el ranking V1.");
-                    return false;
-                }
-
-                resultados = new List<RankingOnline.ResultadoRanking>(respuestaV1.resultados ?? Array.Empty<RankingOnline.ResultadoRanking>());
-                FiltrarRankingInterno();
-                cantidadPaginas = Mathf.CeilToInt((float)resultadosFiltrados.Count / ResultadosPorPagina);
-                paginaActual = Mathf.Clamp(paginaSolicitada - 1, 0, Mathf.Max(0, cantidadPaginas - 1));
-                MostrarPaginaV1();
-                return true;
-            }
-
-            string nivel = ObtenerNivelSeleccionado();
-            if (nivel == "Todos") nivel = "";
-            int tiempoMinimo = ObtenerTiempoMinimo();
-
-            RankingOnline.RespuestaRanking respuesta =
-                await rankingOnline.ObtenerRanking(
-                    nivel,
-                    tiempoMinimo,
-                    1,
-                    MaxResultadosSnapshotV2);
-
-            if (respuesta == null)
-            {
-                Debug.LogWarning("RankingMundial -> No se pudo cargar el ranking.");
-                return false;
-            }
-
-            snapshotV2 = new List<RankingOnline.ResultadoRanking>(
-                respuesta.resultados ?? Array.Empty<RankingOnline.ResultadoRanking>());
-            paginaActual = 0;
-            MostrarPaginaSnapshotV2();
-            return true;
-        }
-        catch (Exception error)
-        {
-            Debug.LogError("RankingMundial -> Error al actualizar ranking: " + error.Message);
-            return false;
-        }
-        finally
-        {
-            actualizacionEnCurso = false;
-            EstablecerControlesDuranteCarga(false);
-        }
-    }
-
     private void EstablecerControlesDuranteCarga(bool cargando)
     {
         if (botonFiltrar != null) botonFiltrar.interactable = !cargando;
@@ -423,10 +507,10 @@ public class RankingMundial : MonoBehaviour
         if (botonSiguiente != null) botonSiguiente.interactable = !cargando;
     }
 
-    private void MostrarPaginaSnapshotV2()
+    private void MostrarPagina()
     {
         cantidadPaginas = Mathf.CeilToInt(
-            (float)snapshotV2.Count / ResultadosPorPagina);
+            (float)snapshot.Count / ResultadosPorPagina);
         LimpiarRanking();
 
         if (cantidadPaginas == 0)
@@ -450,57 +534,13 @@ public class RankingMundial : MonoBehaviour
         int inicio = paginaActual * ResultadosPorPagina;
         int cantidadVisible = Mathf.Min(
             ResultadosPorPagina,
-            snapshotV2.Count - inicio);
+            snapshot.Count - inicio);
         for (int i = 0; i < cantidadVisible; i++)
         {
-            RankingOnline.ResultadoRanking resultado = snapshotV2[inicio + i];
+            RankingOnline.ResultadoRanking resultado = snapshot[inicio + i];
             MostrarEntrada(i, resultado, resultado.posicion);
         }
     }
-
-    private void FiltrarRankingInterno()
-    {
-        resultadosFiltrados.Clear();
-        string nivelSeleccionado = ObtenerNivelSeleccionado();
-        int tiempoMinimo = ObtenerTiempoMinimo();
-
-        foreach (RankingOnline.ResultadoRanking resultado in resultados)
-        {
-            if (resultado == null || resultado.tiempo < tiempoMinimo) continue;
-            if (nivelSeleccionado != "Todos" &&
-                !string.Equals(resultado.nivel?.Trim(), nivelSeleccionado, StringComparison.OrdinalIgnoreCase)) continue;
-            resultadosFiltrados.Add(resultado);
-        }
-    }
-
-    private void MostrarPaginaV1()
-    {
-        cantidadPaginas = Mathf.CeilToInt((float)resultadosFiltrados.Count / ResultadosPorPagina);
-        LimpiarRanking();
-
-        if (cantidadPaginas == 0)
-        {
-            paginaActual = 0;
-            if (textoPagina != null) textoPagina.text = "0/0";
-            if (botonAnterior != null) botonAnterior.gameObject.SetActive(false);
-            if (botonSiguiente != null) botonSiguiente.gameObject.SetActive(false);
-            return;
-        }
-
-        paginaActual = Mathf.Clamp(paginaActual, 0, cantidadPaginas - 1);
-        if (textoPagina != null) textoPagina.text = (paginaActual + 1) + "/" + cantidadPaginas;
-        if (botonAnterior != null) botonAnterior.gameObject.SetActive(paginaActual > 0);
-        if (botonSiguiente != null) botonSiguiente.gameObject.SetActive(paginaActual < cantidadPaginas - 1);
-
-        int inicio = paginaActual * ResultadosPorPagina;
-        int cantidadVisible = Mathf.Min(ResultadosPorPagina, resultadosFiltrados.Count - inicio);
-        for (int fila = 0; fila < cantidadVisible; fila++)
-        {
-            MostrarEntrada(fila, resultadosFiltrados[inicio + fila], inicio + fila + 1);
-        }
-    }
-    // MOSTRAR ENTRADA
-    //==================================================
 
     private void MostrarEntrada(
         int fila,
@@ -643,27 +683,17 @@ public class RankingMundial : MonoBehaviour
     public void PaginaAnterior()
     {
         if (actualizacionEnCurso || paginaActual <= 0) return;
-        if (RankingOnline.Instancia != null && !RankingOnline.Instancia.UsarMostrarRankingV2)
-        {
-            paginaActual--;
-            MostrarPaginaV1();
-            return;
-        }
+
         paginaActual--;
-        MostrarPaginaSnapshotV2();
+        MostrarPagina();
     }
 
     public void PaginaSiguiente()
     {
         if (actualizacionEnCurso || paginaActual >= cantidadPaginas - 1) return;
-        if (RankingOnline.Instancia != null && !RankingOnline.Instancia.UsarMostrarRankingV2)
-        {
-            paginaActual++;
-            MostrarPaginaV1();
-            return;
-        }
+
         paginaActual++;
-        MostrarPaginaSnapshotV2();
+        MostrarPagina();
     }
     // VALIDAR TIEMPO
     //==================================================
@@ -747,7 +777,7 @@ public class RankingMundial : MonoBehaviour
         // SEGUNDOS 00 - 59
         // ---------------------------------------------
 
-        if (segundos > 59)
+        if (segundos > 59 || minutos > (int.MaxValue - segundos) / 60)
         {
             MostrarErrorTiempo();
             return false;

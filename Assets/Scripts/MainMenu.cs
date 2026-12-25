@@ -14,6 +14,21 @@ public class MainMenu : MonoBehaviour
     public GameObject Menuniveles;
     public GameObject MenuInstrucciones;
 
+    [Header("Paneles de niveles")]
+    [SerializeField] private GameObject tipoNiveles;
+    [SerializeField] private GameObject nivelesNormales;
+    [SerializeField] private GameObject nivelesEspeciales;
+    [SerializeField] private GameObject avisoProximamente;
+
+    public enum Destino { Principal = 0, Tipos = 1, Normales = 2, Especiales = 3 }
+    private const string ClaveDestino = "AbrirMenuNiveles";
+    private Destino destinoActual;
+
+    public static void PrepararRegreso(Destino destino)
+    {
+        PlayerPrefs.SetInt(ClaveDestino, (int)destino);
+    }
+
     //Variables de Opciones
     public Slider soundSlider;
     public AudioMixer masterMixer;
@@ -83,19 +98,16 @@ public class MainMenu : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        //Vemos si viene de un nivel
-        if (PlayerPrefs.GetInt("AbrirMenuNiveles", 0) == 1)
+        Destino destino = (Destino)PlayerPrefs.GetInt(ClaveDestino, 0);
+        if (destino != Destino.Principal)
         {
-            mainMenu.SetActive(false);
-            Menuniveles.SetActive(true);
-
-            PlayerPrefs.SetInt("AbrirMenuNiveles", 0);
+            PlayerPrefs.DeleteKey(ClaveDestino);
+            PlayerPrefs.Save();
         }
+        if (destino == Destino.Tipos || destino == Destino.Normales || destino == Destino.Especiales)
+            MostrarGrupo(destino);
         else
-        {
-            mainMenu.SetActive(true);
-            Menuniveles.SetActive(false);
-        }
+            MostrarGrupo(Destino.Principal);
 
         //Buscamos si hay volumen guardado
         float volumenGuardado = PlayerPrefs.GetFloat("VolumenDelJuego", 1f);
@@ -332,8 +344,7 @@ public class MainMenu : MonoBehaviour
     {
         if (PlayerPrefs.HasKey("NombreJugador"))
         {
-            mainMenu.SetActive(false);
-            Menuniveles.SetActive(true);
+            AbrirTiposNiveles();
         }
         else
         {
@@ -445,10 +456,51 @@ public class MainMenu : MonoBehaviour
 
     //Botones Pantalla Niveles
 
+    private void MostrarGrupo(Destino destino)
+    {
+        CerrarProximamente();
+        if (destino != Destino.Principal &&
+            (tipoNiveles == null || nivelesNormales == null || nivelesEspeciales == null))
+        {
+            Debug.LogError("MainMenu: asigna los tres paneles de niveles en el Inspector.", this);
+            destino = Destino.Principal;
+        }
+
+        destinoActual = destino;
+        bool principal = destino == Destino.Principal;
+        if (tipoNiveles != null) tipoNiveles.SetActive(destino == Destino.Tipos);
+        if (nivelesNormales != null) nivelesNormales.SetActive(destino == Destino.Normales);
+        if (nivelesEspeciales != null) nivelesEspeciales.SetActive(destino == Destino.Especiales);
+        mainMenu.SetActive(principal);
+        Menuniveles.SetActive(!principal);
+    }
+
+    public void AbrirTiposNiveles() => MostrarGrupo(Destino.Tipos);
+    public void AbrirNivelesNormales() => MostrarGrupo(Destino.Normales);
+    public void AbrirNivelesEspeciales() => MostrarGrupo(Destino.Especiales);
+
+    public void MostrarProximamente()
+    {
+        if (avisoProximamente != null)
+            avisoProximamente.SetActive(true);
+        else
+            Debug.LogWarning("MainMenu: falta asignar el aviso Proximamente.", this);
+    }
+
+    public void CerrarProximamente()
+    {
+        if (avisoProximamente != null)
+            avisoProximamente.SetActive(false);
+    }
+
     public void VolverMenuNiveles()
     {
-        mainMenu.SetActive(true);
-        Menuniveles.SetActive(false);
+        if (EstaActivo(avisoProximamente))
+            CerrarProximamente();
+        else if (destinoActual == Destino.Normales || destinoActual == Destino.Especiales)
+            AbrirTiposNiveles();
+        else
+            MostrarGrupo(Destino.Principal);
     }
 
     public void OpenNivelOne()

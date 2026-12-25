@@ -48,7 +48,7 @@ public class SistemaAutenticacion : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         // Iniciar autenticación
-        Inicializacion = IniciarAutenticacion();
+        Inicializacion = RankingV3Cliente.Laboratorio ? Task.CompletedTask : IniciarAutenticacion();
     }
 
 
@@ -72,10 +72,6 @@ public class SistemaAutenticacion : MonoBehaviour
                     "SistemaAutenticacion -> Sesión existente."
                 );
 
-                Debug.Log(
-                    "Player ID: "
-                    + AuthenticationService.Instance.PlayerId
-                );
 
                 return;
             }
@@ -90,10 +86,6 @@ public class SistemaAutenticacion : MonoBehaviour
                 "SistemaAutenticacion -> Autenticación anónima correcta."
             );
 
-            Debug.Log(
-                "Player ID: "
-                + AuthenticationService.Instance.PlayerId
-            );
         }
         catch (Exception error)
         {
@@ -101,7 +93,7 @@ public class SistemaAutenticacion : MonoBehaviour
 
             Debug.LogError(
                 "SistemaAutenticacion -> Error al autenticar: "
-                + error.Message
+                + error.GetType().Name
             );
         }
     }
