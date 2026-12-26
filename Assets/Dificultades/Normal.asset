@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d53c9be7dbdf481fb44ad28212739ebf, type: 3}
+  m_Name: Normal
+  m_EditorClassIdentifier:
+  dificultad: 2
+  color: {r: 0.76863, g: 0.56863, b: 0, a: 1}
+  preparacionMinima: 5
+  preparacionMaxima: 6
+  etapas:
+  - inicio: 5
+    intervaloMinimo: 2
+    intervaloMaximo: 3
+    segundoDisco: 0
+    tercerDisco: 0
+  - inicio: 55
+    intervaloMinimo: 1.6
+    intervaloMaximo: 2.3
+    segundoDisco: 10
+    tercerDisco: 0
+  - inicio: 100
+    intervaloMinimo: 1.2
+    intervaloMaximo: 1.8
+    segundoDisco: 25
+    tercerDisco: 3
+  - inicio: 145
+    intervaloMinimo: 0.9
+    intervaloMaximo: 1.5
+    segundoDisco: 40
+    tercerDisco: 8
+  - inicio: 190
+    intervaloMinimo: 0.6
+    intervaloMaximo: 1.1
+    segundoDisco: 60
+    tercerDisco: 15

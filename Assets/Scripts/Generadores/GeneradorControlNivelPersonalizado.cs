@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Audio;
 
-public class GeneradorControlNivelPersonalizado : GeneradorBase
+public class GeneradorControlNivelPersonalizado : GeneradorControlBase
 {
     //==================================================
     // PREFABS DE DISCOS
@@ -32,522 +30,43 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
 
     public GeneradorNivelPersonalizado generadorDerechaAbajo;
 
-
-    //==================================================
-    // GENERADORES ACTIVOS
-    //==================================================
-
-    // Aquí estarán solamente los generadores que
-    // fueron seleccionados en la configuración.
-    private List<GeneradorNivelPersonalizado> generadoresActivos =
-        new List<GeneradorNivelPersonalizado>();
-
-
-    //==================================================
-    // DISCOS
-    //==================================================
-
-    // Lista general de todos los discos que existen
-    // en los 5 generadores.
-    public List<GameObject> discosActivos =
-        new List<GameObject>();
-
-
-    //==================================================
-    // GUARDADO
-    //==================================================
-
-    // Por ahora solamente dejamos preparado el prefijo.
-    // La lógica de guardado se hará posteriormente.
-    private string prefijoGuardado =
-        "NivelPersonalizado_";
-
-
-    //==================================================
-    // REFERENCIA AL NIVEL
-    //==================================================
-
-    [Header("Nivel")]
-
     public NivelPersonalizado nivel;
 
+    private const string prefijoGuardado = "NivelPersonalizado_";
+    private GeneradorNivelPersonalizado inventario;
 
-    //==================================================
-    // ESTADO DE GENERADORES
-    //==================================================
-
-    private bool generacionActiva = false;
-
-
-    //==================================================
-    // ESTADO DE EVENTOS
-    //==================================================
-
-    private bool slowActivo = false;
-
-    private float multiplicadorSlow = 1f;
-
-
-    //==================================================
-    // UNITY
-    //==================================================
-
-    void Awake()
+    private void Awake()
     {
-        ConfigurarGeneradores();
-        ConfigurarPrefijosGuardado();
+        ConfigurarPunto(generadorCentro, "GenCentro");
+        ConfigurarPunto(generadorIzquierdaArriba, "GenIzqArr");
+        ConfigurarPunto(generadorIzquierdaAbajo, "GenIzqAba");
+        ConfigurarPunto(generadorDerechaArriba, "GenDerArr");
+        ConfigurarPunto(generadorDerechaAbajo, "GenDerAba");
     }
 
-    //==================================================
-    // CONFIGURAR GENERADORES
-    //==================================================
-
-    public void ConfigurarGeneradores()
+    private void ConfigurarPunto(GeneradorNivelPersonalizado punto, string clave)
     {
-        // Limpiar la lista por seguridad
-        generadoresActivos.Clear();
-
-
-        //==============================================
-        // CENTRO
-        //==============================================
-
-        if (PlayerPrefs.GetInt("GenCentro", 0) == 1)
+        if (punto == null) return;
+        bool activo = PlayerPrefs.GetInt(clave, 0) == 1;
+        punto.ConfigurarProteccion(activo);
+        string prefijo = prefijoGuardado + clave + "_";
+        if (!activo)
         {
-            if (generadorCentro != null)
-            {
-                generadoresActivos.Add(generadorCentro);
-            }
-        }
-
-
-        //==============================================
-        // IZQUIERDA ARRIBA
-        //==============================================
-
-        if (PlayerPrefs.GetInt("GenIzqArr", 0) == 1)
-        {
-            if (generadorIzquierdaArriba != null)
-            {
-                generadoresActivos.Add(generadorIzquierdaArriba);
-            }
-        }
-
-
-        //==============================================
-        // IZQUIERDA ABAJO
-        //==============================================
-
-        if (PlayerPrefs.GetInt("GenIzqAba", 0) == 1)
-        {
-            if (generadorIzquierdaAbajo != null)
-            {
-                generadoresActivos.Add(generadorIzquierdaAbajo);
-            }
-        }
-
-
-        //==============================================
-        // DERECHA ARRIBA
-        //==============================================
-
-        if (PlayerPrefs.GetInt("GenDerArr", 0) == 1)
-        {
-            if (generadorDerechaArriba != null)
-            {
-                generadoresActivos.Add(generadorDerechaArriba);
-            }
-        }
-
-
-        //==============================================
-        // DERECHA ABAJO
-        //==============================================
-
-        if (PlayerPrefs.GetInt("GenDerAba", 0) == 1)
-        {
-            if (generadorDerechaAbajo != null)
-            {
-                generadoresActivos.Add(generadorDerechaAbajo);
-            }
-        }
-
-        //==============================================
-        // CONFIGURAR PROTECCIÓN
-        //==============================================
-
-        // Primero desactivar la protección de todos
-        if (generadorCentro != null)
-            generadorCentro.ConfigurarProteccion(false);
-
-        if (generadorIzquierdaArriba != null)
-            generadorIzquierdaArriba.ConfigurarProteccion(false);
-
-        if (generadorIzquierdaAbajo != null)
-            generadorIzquierdaAbajo.ConfigurarProteccion(false);
-
-        if (generadorDerechaArriba != null)
-            generadorDerechaArriba.ConfigurarProteccion(false);
-
-        if (generadorDerechaAbajo != null)
-            generadorDerechaAbajo.ConfigurarProteccion(false);
-
-
-        // Activar protección únicamente
-        // en los generadores activos
-        foreach (GeneradorNivelPersonalizado generador
-                 in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.ConfigurarProteccion(true);
-            }
-        }
-
-        //==============================================
-        // INFORMACIÓN
-        //==============================================
-
-        Debug.Log(
-            "GeneradorControl -> Generadores activos: "
-            + generadoresActivos.Count
-        );
-
-        foreach (GeneradorNivelPersonalizado generador
-                 in generadoresActivos)
-        {
-            Debug.Log(
-                "Generador activo: "
-                + generador.gameObject.name
-            );
-        }
-    }
-
-    //==================================================
-    // CONFIGURAR PREFIJOS DE GUARDADO
-    //==================================================
-
-    public void ConfigurarPrefijosGuardado()
-    {
-        if (generadorCentro != null)
-        {
-            generadorCentro.ConfigurarPrefijoGuardado(
-                prefijoGuardado + "GenCentro_"
-            );
-        }
-
-        if (generadorIzquierdaArriba != null)
-        {
-            generadorIzquierdaArriba.ConfigurarPrefijoGuardado(
-                prefijoGuardado + "GenIzqArr_"
-            );
-        }
-
-        if (generadorIzquierdaAbajo != null)
-        {
-            generadorIzquierdaAbajo.ConfigurarPrefijoGuardado(
-                prefijoGuardado + "GenIzqAba_"
-            );
-        }
-
-        if (generadorDerechaArriba != null)
-        {
-            generadorDerechaArriba.ConfigurarPrefijoGuardado(
-                prefijoGuardado + "GenDerArr_"
-            );
-        }
-
-        if (generadorDerechaAbajo != null)
-        {
-            generadorDerechaAbajo.ConfigurarPrefijoGuardado(
-                prefijoGuardado + "GenDerAba_"
-            );
-        }
-    }
-
-    //==================================================
-    // GENERACIÓN
-    //==================================================
-
-    public void IniciarGeneracion()
-    {
-        if (generacionActiva)
+            // La limpieza de guardados anteriores incluye los puntos inactivos.
+            punto.ConfigurarPrefijoGuardado(prefijo);
             return;
-
-        generacionActiva = true;
-
-        foreach (GeneradorNivelPersonalizado generador
-                 in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.IniciarGeneracion();
-            }
         }
 
-        Debug.Log(
-            "GeneradorControl -> Generación iniciada en "
-            + generadoresActivos.Count
-            + " generadores."
-        );
+        punto.Control = this;
+        AgregarPunto(punto, prefijo);
+        if (inventario == null) inventario = punto;
     }
 
+    protected override GeneradorDiscosBase PrepararInventario() => inventario;
+    public override void IniciarGeneracion() => IniciarRelojes(false, Dificultad.Normal);
 
-    public void DetenerGeneracion()
-    {
-        if (!generacionActiva)
-            return;
-
-        generacionActiva = false;
-
-        foreach (GeneradorNivelPersonalizado generador
-                 in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.DetenerGeneracion();
-            }
-        }
-
-        Debug.Log(
-            "GeneradorControl -> Generación detenida."
-        );
-    }
-
-
-    //==================================================
-    // LISTA DE DISCOS
-    //==================================================
-
-    public void ActualizarListaDiscos()
-    {
-        // Primero eliminar únicamente referencias nulas
-        // de la lista que ya controla este script.
-        for (int i = discosActivos.Count - 1; i >= 0; i--)
-        {
-            if (discosActivos[i] == null)
-            {
-                discosActivos.RemoveAt(i);
-            }
-        }
-
-
-        //==================================================
-        // RECOPILAR DISCOS NUEVOS DE LOS GENERADORES
-        //==================================================
-
-        foreach (GeneradorNivelPersonalizado generador
-                 in generadoresActivos)
-        {
-            if (generador == null)
-                continue;
-
-            // El generador limpia sus propias referencias nulas.
-            generador.ActualizarListaDiscos();
-
-            foreach (GameObject disco
-                     in generador.discosActivos)
-            {
-                if (disco == null)
-                    continue;
-
-                // Evitar duplicados.
-                if (!discosActivos.Contains(disco))
-                {
-                    discosActivos.Add(disco);
-                }
-            }
-        }
-
-
-        Debug.Log(
-            "GeneradorControl -> Lista general actualizada. "
-            + "Discos activos: "
-            + discosActivos.Count
-        );
-    }
-
-
-    //==================================================
-    // EVENTO OVERDRIVE
-    //==================================================
-
-    public override void ActivarOverdrive(float multiplicador)
-    {
-
-        // Asegurarnos de tener todos los discos actuales
-        ActualizarListaDiscos();
-
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.ActivarOverdrive(multiplicador);
-            }
-        }
-
-        // Mantener informado a los generadores activos.
-        foreach (GeneradorNivelPersonalizado generador
-                 in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.ActivarOverdrive(multiplicador);
-            }
-        }
-
-        Debug.Log(
-            "GeneradorControl -> Overdrive activado."
-        );
-    }
-
-
-    public override void DesactivarOverdrive()
-    {
-
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.DesactivarOverdrive();
-            }
-        }
-
-        foreach (GeneradorNivelPersonalizado generador
-             in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.DesactivarOverdrive();
-            }
-        }
-
-        Debug.Log(
-            "GeneradorControl -> Overdrive desactivado."
-        );
-    }
-
-    public void MostrarOverdriveVisual()
-    {
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.MostrarOverdriveVisual();
-            }
-        }
-    }
-
-
-    public void OcultarOverdriveVisual()
-    {
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.OcultarOverdriveVisual();
-            }
-        }
-    }
-
-
-    //==================================================
-    // RALENTIZACIÓN
-    //==================================================
-
-    public override void ActivarRalentizacion(float multiplicador)
-    {
-        slowActivo = true;
-        multiplicadorSlow = multiplicador;
-
-        // Asegurarnos de tener todos los discos actuales
-        ActualizarListaDiscos();
-
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.ActivarRalentizacion(multiplicador);
-            }
-        }
-
-        foreach (GeneradorNivelPersonalizado generador
-             in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.ActivarRalentizacion(multiplicador);
-            }
-        }
-
-        Debug.Log(
-            "GeneradorControl -> Ralentización activada."
-        );
-    }
-
-
-    public override void DesactivarRalentizacion()
-    {
-        slowActivo = false;
-        multiplicadorSlow = 1f;
-
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.DesactivarRalentizacion();
-            }
-        }
-
-        foreach (GeneradorNivelPersonalizado generador
-             in generadoresActivos)
-        {
-            if (generador != null)
-            {
-                generador.DesactivarRalentizacion();
-            }
-        }
-
-        Debug.Log(
-            "GeneradorControl -> Ralentización desactivada."
-        );
-    }
-
-    //==================================================
-    // GUARDADO Y RESTAURACION
-    //==================================================
-
-    public void GuardarDiscos()
+    // Personalizado conserva un guardado global independiente de los puntos elegidos.
+    public override void GuardarDiscos()
     {
         Debug.Log(
         "===== GUARDANDO DISCOS NIVEL PERSONALIZADO ====="
@@ -565,13 +84,13 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
         // Cantidad total de discos
         PlayerPrefs.SetInt(
             prefijoGuardado + "CantidadDiscos",
-            discosActivos.Count
+            discos.Count
         );
 
         // Guardar cada disco
-        for (int i = 0; i < discosActivos.Count; i++)
+        for (int i = 0; i < discos.Count; i++)
         {
-            GameObject objetoDisco = discosActivos[i];
+            GameObject objetoDisco = discos[i];
 
             if (objetoDisco == null)
                 continue;
@@ -587,7 +106,7 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
                 (int)disco.ObtenerTipo()
             );
 
-            // Posición
+            // PosiciÃ³n
             PlayerPrefs.SetFloat(
                 prefijoGuardado + "PosX_" + i,
                 disco.ObtenerPosicion().x
@@ -598,7 +117,7 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
                 disco.ObtenerPosicion().y
             );
 
-            // Dirección
+            // DirecciÃ³n
             PlayerPrefs.SetFloat(
                 prefijoGuardado + "DirX_" + i,
                 disco.ObtenerDireccion().x
@@ -617,7 +136,7 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
 
         Debug.Log(
             "GeneradorControl -> "
-            + discosActivos.Count
+            + discos.Count
             + " discos guardados correctamente."
         );
     }
@@ -648,14 +167,14 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
         );
     }
 
-    public void RestaurarDiscos()
+    public override void RestaurarDiscos()
     {
         Debug.Log(
         "===== RESTAURANDO DISCOS NIVEL PERSONALIZADO ====="
     );
 
         // Limpiar la lista general
-        discosActivos.Clear();
+        discos.Clear();
 
         // Comprobar si existe guardado de discos
         int activo = PlayerPrefs.GetInt(
@@ -692,7 +211,7 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
             if (prefab == null)
             {
                 Debug.LogWarning(
-                    "GeneradorControl -> No se encontró prefab para el disco "
+                    "GeneradorControl -> No se encontrÃ³ prefab para el disco "
                     + i
                 );
 
@@ -700,7 +219,7 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
             }
 
             //========================================
-            // POSICIÓN
+            // POSICIÃ“N
             //========================================
 
             Vector2 posicion = new Vector2(
@@ -713,7 +232,7 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
             );
 
             //========================================
-            // DIRECCIÓN
+            // DIRECCIÃ“N
             //========================================
 
             Vector2 direccion = new Vector2(
@@ -756,16 +275,16 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
                 i
             );
 
-            // Mantenerlo pausado hasta que la partida continúe
+            // Mantenerlo pausado hasta que la partida continÃºe
             script.PausarExplosivo();
 
             // Agregar a la lista global
-            discosActivos.Add(nuevoDisco);
+            discos.Add(nuevoDisco);
         }
 
         Debug.Log(
             "GeneradorControl -> "
-            + discosActivos.Count
+            + discos.Count
             + " discos restaurados correctamente."
         );
     }
@@ -825,49 +344,6 @@ public class GeneradorControlNivelPersonalizado : GeneradorBase
             temporizador,
             tiempoEstado,
             danioAplicado
-        );
-    }
-
-    public void ReanudarDiscos()
-    {
-        // Actualizar la lista para asegurarnos de trabajar
-        // con todos los discos existentes.
-        ActualizarListaDiscos();
-
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco == null)
-                continue;
-
-            Discos disco = objetoDisco.GetComponent<Discos>();
-
-            if (disco != null)
-            {
-                disco.ReanudarMovimiento();
-                disco.ReanudarExplosivo();
-            }
-        }
-
-        Debug.Log(
-            "GeneradorControl -> Discos reanudados: "
-            + discosActivos.Count
-        );
-    }
-
-    public void LimpiarDiscos()
-    {
-        foreach (GameObject objetoDisco in discosActivos)
-        {
-            if (objetoDisco != null)
-            {
-                Destroy(objetoDisco);
-            }
-        }
-
-        discosActivos.Clear();
-
-        Debug.Log(
-            "GeneradorControl -> Todos los discos eliminados."
         );
     }
 

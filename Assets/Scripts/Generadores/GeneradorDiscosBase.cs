@@ -7,16 +7,14 @@ using UnityEngine;
 /// Concrete generators supply their time source, prefab selection, save prefix,
 /// and any special disk-state handling.
 /// </summary>
-public abstract class GeneradorDiscosBase : GeneradorBase
+public abstract class GeneradorDiscosBase : GeneradorBase, IGeneradorNivel
 {
     [Header("Generación común")]
-    public float tiempoMinimo = 0.5f;
-    public float tiempoMaximo = 1.0f;
     public float radioGeneracion = 0.5f;
     public List<GameObject> discosActivos = new List<GameObject>();
 
-    protected float probabilidadSegundoDisco;
-    protected float probabilidadTercerDisco;
+    private PerfilDificultad perfil;
+    internal void ConfigurarPerfil(PerfilDificultad nuevoPerfil) => perfil = nuevoPerfil;
 
     private Coroutine rutinaGeneracion;
     protected string prefijoGuardado = string.Empty;
@@ -41,6 +39,11 @@ public abstract class GeneradorDiscosBase : GeneradorBase
 
     public void IniciarGeneracion()
     {
+        if (perfil == null)
+        {
+            Debug.LogError("Inicia la generación desde el controlador con un perfil asignado.", this);
+            return;
+        }
         if (rutinaGeneracion == null)
             rutinaGeneracion = StartCoroutine(GenerarDiscos());
     }
@@ -52,50 +55,29 @@ public abstract class GeneradorDiscosBase : GeneradorBase
         rutinaGeneracion = null;
     }
 
-    protected void ActualizarDificultad()
-    {
-        float tiempo = ObtenerTiempoNivel();
-        if (tiempo < 5f) return;
-        if (tiempo < 55f)
-        {
-            tiempoMinimo = 2.0f; tiempoMaximo = 3.0f;
-            probabilidadSegundoDisco = 0f; probabilidadTercerDisco = 0f;
-        }
-        else if (tiempo < 100f)
-        {
-            tiempoMinimo = 1.6f; tiempoMaximo = 2.3f;
-            probabilidadSegundoDisco = 0.10f; probabilidadTercerDisco = 0f;
-        }
-        else if (tiempo < 145f)
-        {
-            tiempoMinimo = 1.2f; tiempoMaximo = 1.8f;
-            probabilidadSegundoDisco = 0.25f; probabilidadTercerDisco = 0.03f;
-        }
-        else if (tiempo < 190f)
-        {
-            tiempoMinimo = 0.9f; tiempoMaximo = 1.5f;
-            probabilidadSegundoDisco = 0.40f; probabilidadTercerDisco = 0.08f;
-        }
-        else
-        {
-            tiempoMinimo = 0.6f; tiempoMaximo = 1.1f;
-            probabilidadSegundoDisco = 0.60f; probabilidadTercerDisco = 0.15f;
-        }
-    }
-
     private IEnumerator GenerarDiscos()
     {
         while (true)
         {
-            ActualizarDificultad();
-            yield return new WaitForSeconds(Random.Range(tiempoMinimo, tiempoMaximo));
+            // Se conserva la etapa elegida antes de esperar, incluso al cruzar un umbral.
+            var etapa = perfil.ObtenerEtapa(ObtenerTiempoNivel());
+            float minimo = etapa?.IntervaloMinimo ?? perfil.PreparacionMinima;
+            float maximo = etapa?.IntervaloMaximo ?? perfil.PreparacionMaxima;
+            yield return new WaitForSeconds(Random.Range(minimo, maximo));
             GenerarDisco();
-            if (Random.value < probabilidadSegundoDisco) GenerarDisco();
-            if (Random.value < probabilidadTercerDisco) GenerarDisco();
+            if (Random.value < (etapa?.ProbabilidadSegundoDisco ?? 0f)) GenerarDisco();
+            if (Random.value < (etapa?.ProbabilidadTercerDisco ?? 0f)) GenerarDisco();
         }
     }
 
-    private void GenerarDisco()
+    protected virtual void GenerarDisco()
+    {
+        Discos disco = CrearDisco();
+        AplicarEfectosActivos(disco);
+        discosActivos.Add(disco.gameObject);
+    }
+
+    protected Discos CrearDisco()
     {
         Vector2 posicion = (Vector2)transform.position
             + Random.insideUnitCircle * radioGeneracion;
@@ -103,8 +85,7 @@ public abstract class GeneradorDiscosBase : GeneradorBase
             SeleccionarPrefabParaGenerar(), posicion, Quaternion.identity);
         Discos disco = nuevoDisco.GetComponent<Discos>();
         disco.InicializarDisco(true);
-        AplicarEfectosActivos(disco);
-        discosActivos.Add(nuevoDisco);
+        return disco;
     }
 
     public virtual void GuardarDiscos()

@@ -85,10 +85,11 @@ public class RankingOnline : MonoBehaviour
         }
     }
 
-    public Task<RankingV3Cliente.ResultadoRegistro> RegistrarPartida(string nombre, int tiempo, string nivel)
+    public Task<RankingV3Cliente.ResultadoRegistro> RegistrarPartida(string nombre, int tiempo, string nivel,
+        Dificultad dificultad = Dificultad.Normal)
     {
         if (!RankingV3Cliente.RegistroHabilitado) return Task.FromResult(RankingV3Cliente.ResultadoRegistro.Error);
-        return RankingV3Cliente.Registrar(nombre, tiempo, nivel, ObtenerRunIdV2(nivel));
+        return RankingV3Cliente.Registrar(nombre, tiempo, nivel, ObtenerRunIdV2(nivel), dificultad);
     }
 
     // Mantener las claves anteriores al continuar partidas guardadas.

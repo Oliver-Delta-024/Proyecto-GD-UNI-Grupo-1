@@ -20,6 +20,32 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private GameObject nivelesEspeciales;
     [SerializeField] private GameObject avisoProximamente;
 
+    [SerializeField] private GameObject dificultades;
+    [SerializeField] private GameObject filaAnomaliaZero;
+
+    [SerializeField] private Button[] botonesDificultad;
+    private ColorBlock[] coloresDificultad;
+    private readonly System.Collections.Generic.List<ProgresoNivelMenu> progresoNiveles = new();
+    private const string ClaveDificultad = "DificultadSeleccionada";
+
+    private const string ClaveDesbloqueoZero = "DesbloqueoZero";
+    public static bool ZeroDesbloqueado => PlayerPrefs.GetInt(ClaveDesbloqueoZero, 0) == 1;
+
+#if UNITY_EDITOR
+    [ContextMenu("Pruebas/Desbloquear Anomalia Zero")]
+    private void DesbloquearZeroParaPruebas() => ProbarDesbloqueoZero(true);
+
+    [ContextMenu("Pruebas/Bloquear Anomalia Zero")]
+    private void BloquearZeroParaPruebas() => ProbarDesbloqueoZero(false);
+
+    private void ProbarDesbloqueoZero(bool activo)
+    {
+        PlayerPrefs.SetInt(ClaveDesbloqueoZero, activo ? 1 : 0);
+        PlayerPrefs.Save();
+        if (Application.isPlaying) ActualizarDificultades();
+    }
+#endif
+
     public enum Destino { Principal = 0, Tipos = 1, Normales = 2, Especiales = 3 }
     private const string ClaveDestino = "AbrirMenuNiveles";
     private Destino destinoActual;
@@ -98,6 +124,13 @@ public class MainMenu : MonoBehaviour
     {
         Time.timeScale = 1f;
 
+        if (!ZeroDesbloqueado && SistemaEstrellas.CumpleRequisitosZero())
+        {
+            PlayerPrefs.SetInt(ClaveDesbloqueoZero, 1);
+            PlayerPrefs.Save();
+        }
+
+        coloresDificultad = System.Array.ConvertAll(botonesDificultad, boton => boton.colors);
         Destino destino = (Destino)PlayerPrefs.GetInt(ClaveDestino, 0);
         if (destino != Destino.Principal)
         {
@@ -456,6 +489,57 @@ public class MainMenu : MonoBehaviour
 
     //Botones Pantalla Niveles
 
+    public static Dificultad DificultadSeleccionada
+    {
+        get
+        {
+            int valor = PlayerPrefs.GetInt(ClaveDificultad, (int)Dificultad.Normal);
+            if (valor < (int)Dificultad.Facil || valor > (int)Dificultad.AnomaliaZero ||
+                (valor == (int)Dificultad.AnomaliaZero && !ZeroDesbloqueado))
+                return Dificultad.Normal;
+            return (Dificultad)valor;
+        }
+    }
+
+    public void SeleccionarFacil() => SeleccionarDificultad(Dificultad.Facil);
+    public void SeleccionarNormal() => SeleccionarDificultad(Dificultad.Normal);
+    public void SeleccionarDificil() => SeleccionarDificultad(Dificultad.Dificil);
+    public void SeleccionarAnomaliaZero() => SeleccionarDificultad(Dificultad.AnomaliaZero);
+
+    private void SeleccionarDificultad(Dificultad dificultad)
+    {
+        if (dificultad == Dificultad.AnomaliaZero && !ZeroDesbloqueado) return;
+
+        if (PlayerPrefs.GetInt(ClaveDificultad, 0) != (int)dificultad)
+        {
+            PlayerPrefs.SetInt(ClaveDificultad, (int)dificultad);
+            PlayerPrefs.Save();
+        }
+
+        for (int i = 0; i < botonesDificultad.Length; i++)
+        {
+            ColorBlock colores = coloresDificultad[i];
+            if (i + 1 == (int)dificultad)
+                colores.normalColor = colores.highlightedColor = colores.pressedColor = colores.selectedColor;
+            else
+                colores.selectedColor = colores.normalColor;
+            botonesDificultad[i].colors = colores;
+        }
+
+        // El grupo puede estar inactivo al regresar desde una partida.
+        nivelesNormales.GetComponentsInChildren(true, progresoNiveles);
+        foreach (var fila in progresoNiveles)
+            fila.Actualizar(dificultad);
+    }
+
+    private void ActualizarDificultades()
+    {
+        bool mostrar = destinoActual == Destino.Normales;
+        filaAnomaliaZero.SetActive(mostrar && ZeroDesbloqueado);
+        if (mostrar) SeleccionarDificultad(DificultadSeleccionada);
+        dificultades.SetActive(mostrar);
+    }
+
     private void MostrarGrupo(Destino destino)
     {
         CerrarProximamente();
@@ -467,6 +551,7 @@ public class MainMenu : MonoBehaviour
         }
 
         destinoActual = destino;
+        ActualizarDificultades();
         bool principal = destino == Destino.Principal;
         if (tipoNiveles != null) tipoNiveles.SetActive(destino == Destino.Tipos);
         if (nivelesNormales != null) nivelesNormales.SetActive(destino == Destino.Normales);

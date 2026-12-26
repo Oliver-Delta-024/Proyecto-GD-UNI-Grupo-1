@@ -9,6 +9,14 @@ public class GeneradorNivelPersonalizado : GeneradorDiscosBase
     public GameObject discoVenenosoPrefab;
     public GameObject discoExplosivoPrefab;
 
+    internal GeneradorControlNivelPersonalizado Control { private get; set; }
+
+    protected override void GenerarDisco()
+    {
+        if (Control == null) base.GenerarDisco();
+        else Control.RegistrarDisco(CrearDisco());
+    }
+
     private bool[] tiposPermitidos = new bool[5];
     [SerializeField] public NivelPersonalizado nivel;
 

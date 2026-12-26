@@ -18,6 +18,18 @@ public abstract class NivelBase : MonoBehaviour
     // Tema de Tiempo
     public TextMeshProUGUI tiempoTexto;
     private float tiempo = 0f;
+    [SerializeField] private IndicadorEstrellas estrellasTemporizador;
+    private int estrellasPartida = -1;
+
+    private void ActualizarEstrellas()
+    {
+        if (estrellasTemporizador == null) return;
+        int cantidad = SistemaEstrellas.Calcular(tiempo);
+        if (cantidad == estrellasPartida) return;
+        estrellasPartida = cantidad;
+        estrellasTemporizador.Mostrar(cantidad, DificultadActual);
+        SistemaEstrellas.Registrar(NivelActual, DificultadActual, cantidad);
+    }
 
     //Tema de Eventos
     public SpriteRenderer panelOverdrive;
@@ -34,9 +46,29 @@ public abstract class NivelBase : MonoBehaviour
     protected abstract int NivelActual { get; }
     protected abstract string NombreNivel { get; }
     protected abstract string PrefijoGuardadoDiscos { get; }
+    internal string PrefijoDiscos => PrefijoGuardadoDiscos;
+    public Dificultad DificultadActual { get; private set; } = Dificultad.Normal;
+    private string ClaveDificultad => PrefijoGuardadoDiscos + "Dificultad";
+    private static (int nivel, Dificultad dificultad)? reintento;
+
+    private Dificultad ResolverDificultad(bool continuar)
+    {
+        var pendiente = reintento;
+        reintento = null;
+        if (continuar)
+        {
+            // Las partidas de la version 1.2 no guardaban la dificultad.
+            int valor = PlayerPrefs.GetInt(ClaveDificultad, (int)Dificultad.Normal);
+            return System.Enum.IsDefined(typeof(Dificultad), valor) ? (Dificultad)valor : Dificultad.Normal;
+        }
+        return pendiente.HasValue && pendiente.Value.nivel == NivelActual
+            ? pendiente.Value.dificultad : MainMenu.DificultadSeleccionada;
+    }
+
     public GameObject panelContinuar;
     bool juegoPausado = false;
-    public GeneradorDiscosBase generadorDiscos;
+    [SerializeField] private GeneradorBase generadorDiscos;
+    private IGeneradorNivel Generacion => (IGeneradorNivel)generadorDiscos;
     public SistemaEventosBase sistemaEventos;
     IEnumerator RestaurarEvento()
     {
@@ -46,7 +78,7 @@ public abstract class NivelBase : MonoBehaviour
 
         if (sistemaEventos.OverdriveActivo())
         {
-            generadorDiscos.MostrarOverdriveVisual();
+            Generacion.MostrarOverdriveVisual();
         }
     }
 
@@ -77,6 +109,8 @@ public abstract class NivelBase : MonoBehaviour
         PlayerPrefs.GetInt("ContinuarPartida", 0) == 1 &&
         PlayerPrefs.GetInt("PartidaGuardada" + NivelActual, 0) == 1;
 
+        DificultadActual = ResolverDificultad(continuar);
+
         if (RankingOnline.Instancia != null)
         {
             RankingOnline.Instancia.PrepararRunIdV2(continuar, NombreNivel);
@@ -87,13 +121,16 @@ public abstract class NivelBase : MonoBehaviour
             // Recuperar el tiempo inmediatamente
             tiempo = PlayerPrefs.GetFloat("TiempoGuardado" + NivelActual);
 
-            generadorDiscos.RestaurarDiscos();
+            Generacion.RestaurarDiscos();
             player.ConfigurarGuardado(NivelActual);
             player.RestaurarJugador();
             player.PausarJugador();
             StartCoroutine(RestaurarEvento());
 
             // Mostrar panel
+            // Previsualizar el guardado sin otorgar progreso hasta que se continue.
+            if (estrellasTemporizador != null)
+                estrellasTemporizador.Mostrar(SistemaEstrellas.Calcular(tiempo), DificultadActual);
             panelContinuar.SetActive(true);
             DetenerMusica();
 
@@ -109,10 +146,11 @@ public abstract class NivelBase : MonoBehaviour
             panelContinuar.SetActive(false);
             player.ConfigurarGuardado(NivelActual);
             player.InicializarJugador();
+            ActualizarEstrellas();
             if (secuenciaMensajes != null)
                 secuenciaMensajes.IniciarIntroduccion();
             // Partida nueva: comenzar a generar discos
-            generadorDiscos.IniciarGeneracion();
+            Generacion.IniciarGeneracion();
         }
 
         Time.timeScale = 1f;
@@ -170,6 +208,7 @@ public abstract class NivelBase : MonoBehaviour
         if (!juegoPausado)
         {
             tiempo += Time.deltaTime;
+            ActualizarEstrellas();
         }
 
         int minutos = Mathf.FloorToInt(tiempo / 60);
@@ -264,7 +303,7 @@ public abstract class NivelBase : MonoBehaviour
     //Boton para abrir el panel
     public void OpenMenuPanel()
     {
-        generadorDiscos.ActualizarListaDiscos();
+        Generacion.ActualizarListaDiscos();
 
         BotonMenu.SetActive(false);
         Time.timeScale = 0f;
@@ -294,9 +333,10 @@ public abstract class NivelBase : MonoBehaviour
         // Indicar que existe una partida guardada
         PlayerPrefs.SetInt("PartidaGuardada" + NivelActual, 1);
 
+        PlayerPrefs.SetInt(ClaveDificultad, (int)DificultadActual);
         PlayerPrefs.SetFloat("TiempoGuardado" + NivelActual, tiempo);
 
-        generadorDiscos.GuardarDiscos();
+        Generacion.GuardarDiscos();
         player.GuardarJugador();
         sistemaEventos.GuardarEstadoEvento();
 
@@ -313,6 +353,7 @@ public abstract class NivelBase : MonoBehaviour
 
     public void NoContinuar()
     {
+        DificultadActual = MainMenu.DificultadSeleccionada;
         PlayerPrefs.DeleteKey(
         "PartidaGuardada" + NivelActual);
 
@@ -322,6 +363,7 @@ public abstract class NivelBase : MonoBehaviour
         {
             RankingOnline.Instancia.PrepararRunIdV2(false, NombreNivel);
         }
+        PlayerPrefs.DeleteKey(ClaveDificultad);
         PlayerPrefs.DeleteKey(PrefijoGuardadoDiscos + "CantidadDiscos");
         for (int i = 0; i < 200; i++)
         {
@@ -331,7 +373,7 @@ public abstract class NivelBase : MonoBehaviour
             PlayerPrefs.DeleteKey(PrefijoGuardadoDiscos + "DirX_" + i);
             PlayerPrefs.DeleteKey(PrefijoGuardadoDiscos + "DirY_" + i);
         }
-        generadorDiscos.LimpiarDiscos();
+        Generacion.LimpiarDiscos();
 
         juegoPausado = false;
         panelContinuar.SetActive(false);
@@ -339,11 +381,12 @@ public abstract class NivelBase : MonoBehaviour
 
         sistemaEventos.ReiniciarEvento();
         tiempo = 0f;
+        ActualizarEstrellas();
         SiguienteEvento = 45f;
         player.InicializarJugador();
         player.RestaurarPosicionInicial();
         player.ReanudarJugador();
-        generadorDiscos.IniciarGeneracion();
+        Generacion.IniciarGeneracion();
         BotonMenu.SetActive(true);
 
         if (secuenciaMensajes != null)
@@ -352,13 +395,14 @@ public abstract class NivelBase : MonoBehaviour
 
     public void SeguirPartida()
     {
+        ActualizarEstrellas();
         if (sistemaEventos.OverdriveActivo())
         {
-            generadorDiscos.OcultarOverdriveVisual();
+            Generacion.OcultarOverdriveVisual();
         }
 
-        generadorDiscos.IniciarGeneracion();
-        generadorDiscos.ReanudarDiscos();
+        Generacion.IniciarGeneracion();
+        Generacion.ReanudarDiscos();
 
         sistemaEventos.ContinuarEvento();
 
@@ -382,7 +426,7 @@ public abstract class NivelBase : MonoBehaviour
         finalizacionIniciada = true;
 
         juegoPausado = true;
-        generadorDiscos.DetenerGeneracion();
+        Generacion.DetenerGeneracion();
         sistemaEventos.ReiniciarEvento();
         player.PausarJugador();
         Time.timeScale = 0f;
@@ -395,6 +439,7 @@ public abstract class NivelBase : MonoBehaviour
         PlayerPrefs.SetInt("UltimoNivel", NivelActual);
         PlayerPrefs.DeleteKey("PartidaGuardada" + NivelActual);
         PlayerPrefs.DeleteKey("TiempoGuardado" + NivelActual);
+        PlayerPrefs.DeleteKey(ClaveDificultad);
         PlayerPrefs.DeleteKey(PrefijoGuardadoDiscos + "CantidadDiscos");
         for (int i = 0; i < 200; i++)
         {
@@ -412,6 +457,7 @@ public abstract class NivelBase : MonoBehaviour
         textoNivelFinal.text = NivelActual.ToString();
         if (secuenciaMensajes != null)
             secuenciaMensajes.MostrarMensajeFinal(tiempo);
+
         if (!RankingV3Cliente.RegistroHabilitado)
         {
             Debug.Log("Ranking V3 en modo lectura. Resultado local conservado, sin envío.");
@@ -428,7 +474,8 @@ public abstract class NivelBase : MonoBehaviour
         var resultadoRegistro = await RankingOnline.Instancia.RegistrarPartida(
             nombreJugador,
             tiempoFinal,
-            NombreNivel);
+            NombreNivel,
+            DificultadActual);
         cronometro.Stop();
 
         if (resultadoRegistro == RankingV3Cliente.ResultadoRegistro.Procesado)
@@ -449,6 +496,7 @@ public abstract class NivelBase : MonoBehaviour
         PlayerPrefs.DeleteKey("PartidaGuardada" + NivelActual);
         PlayerPrefs.DeleteKey("TiempoGuardado" + NivelActual);
 
+        PlayerPrefs.DeleteKey(ClaveDificultad);
         PlayerPrefs.DeleteKey(PrefijoGuardadoDiscos + "CantidadDiscos");
 
         for (int i = 0; i < 200; i++)
@@ -472,6 +520,7 @@ public abstract class NivelBase : MonoBehaviour
         // Reiniciar nivel
         //------------------------------------------
 
+        reintento = (NivelActual, DificultadActual);
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -485,6 +534,7 @@ public abstract class NivelBase : MonoBehaviour
         PlayerPrefs.DeleteKey("PartidaGuardada" + NivelActual);
         PlayerPrefs.DeleteKey("TiempoGuardado" + NivelActual);
 
+        PlayerPrefs.DeleteKey(ClaveDificultad);
         PlayerPrefs.DeleteKey(PrefijoGuardadoDiscos + "CantidadDiscos");
 
         for (int i = 0; i < 200; i++)

@@ -3114,8 +3114,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa373076d64ba444aa6768a5d6c1a42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorNivelPersonalizado
-  tiempoMinimo: 5
-  tiempoMaximo: 6
   radioGeneracion: 0.5
   discosActivos: []
   discoNormalPrefab: {fileID: 50171060979589905, guid: d2eb5da65f2df40408825a65dd30e4e8, type: 3}
@@ -3789,8 +3787,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa373076d64ba444aa6768a5d6c1a42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorNivelPersonalizado
-  tiempoMinimo: 5
-  tiempoMaximo: 6
   radioGeneracion: 0.5
   discosActivos: []
   discoNormalPrefab: {fileID: 50171060979589905, guid: d2eb5da65f2df40408825a65dd30e4e8, type: 3}
@@ -4833,8 +4829,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa373076d64ba444aa6768a5d6c1a42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorNivelPersonalizado
-  tiempoMinimo: 5
-  tiempoMaximo: 6
   radioGeneracion: 0.5
   discosActivos: []
   discoNormalPrefab: {fileID: 50171060979589905, guid: d2eb5da65f2df40408825a65dd30e4e8, type: 3}
@@ -6124,8 +6118,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa373076d64ba444aa6768a5d6c1a42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorNivelPersonalizado
-  tiempoMinimo: 5
-  tiempoMaximo: 6
   radioGeneracion: 0.5
   discosActivos: []
   discoNormalPrefab: {fileID: 50171060979589905, guid: d2eb5da65f2df40408825a65dd30e4e8, type: 3}
@@ -7935,8 +7927,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aa373076d64ba444aa6768a5d6c1a42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorNivelPersonalizado
-  tiempoMinimo: 5
-  tiempoMaximo: 6
   radioGeneracion: 0.5
   discosActivos: []
   discoNormalPrefab: {fileID: 50171060979589905, guid: d2eb5da65f2df40408825a65dd30e4e8, type: 3}
@@ -10264,6 +10254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 245af8d62b8d78f44ab47c23bc15cf2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorControlNivelPersonalizado
+  catalogoDificultades: {fileID: 11400000, guid: c977a167b2f54a6ca33ebf2614fc7976, type: 2}
   discoNormalPrefab: {fileID: 50171060979589905, guid: d2eb5da65f2df40408825a65dd30e4e8, type: 3}
   discoRapidoPrefab: {fileID: 4057490941099617844, guid: 9fb96a94781f82343b4c8b6a1bc9ab56, type: 3}
   discoPesadoPrefab: {fileID: 814608621932809048, guid: 93a19850cfbb14744a6c4b2b49fe4e43, type: 3}

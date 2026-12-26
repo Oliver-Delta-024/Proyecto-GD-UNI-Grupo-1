@@ -198,8 +198,31 @@ public class RankingMundial : MonoBehaviour
     private int consulta;
     private ColorBlock coloresNormal, coloresEspecial;
 
+    [Header("Dificultades de niveles normales")]
+    [SerializeField] private GameObject barraDificultades;
+    [SerializeField] private Button[] botonesDificultad;
+    private ColorBlock[] coloresDificultad;
+    private const int Normal = 2;
+    private const int AnomaliaZero = 4;
+    private int dificultadSeleccionada = Normal;
+
+    private void SeleccionarDificultad(int dificultad)
+    {
+        if (dificultad == AnomaliaZero && !MainMenu.ZeroDesbloqueado) return;
+        dificultadSeleccionada = dificultad;
+        for (int i = 0; i < botonesDificultad.Length; i++)
+            Pintar(botonesDificultad[i], coloresDificultad[i], i + 1 == dificultad);
+    }
+
     private void Start()
     {
+        coloresDificultad = Array.ConvertAll(botonesDificultad, boton => boton.colors);
+        for (int i = 0; i < botonesDificultad.Length; i++)
+        {
+            int dificultad = i + 1;
+            botonesDificultad[i].onClick.AddListener(() => SeleccionarDificultad(dificultad));
+        }
+
         // ---------------------------------------------
         // BOT�N FILTRAR
         // ---------------------------------------------
@@ -338,6 +361,9 @@ public class RankingMundial : MonoBehaviour
         if (filtrosAplicados.nivel != null && especiales == especial) return;
 
         especiales = especial;
+        botonesDificultad[AnomaliaZero - 1].gameObject.SetActive(MainMenu.ZeroDesbloqueado);
+        barraDificultades.SetActive(!especial);
+        SeleccionarDificultad(Normal);
         if (inputMinutos != null) inputMinutos.SetTextWithoutNotify("00");
         if (inputSegundos != null) inputSegundos.SetTextWithoutNotify("00");
         if (avisoTiempoInvalido != null) avisoTiempoInvalido.SetActive(false);
@@ -393,7 +419,7 @@ public class RankingMundial : MonoBehaviour
         else if (textoPagina != null && mensaje.Length > 0) textoPagina.text = mensaje;
     }
 
-    private (string nivel, int minimo, int? discos, int? eventos, int? generadores) filtrosAplicados;
+    private (string nivel, int minimo, int? discos, int? eventos, int? generadores, int dificultad) filtrosAplicados;
 
     public void FiltrarRanking()
     {
@@ -415,7 +441,8 @@ public class RankingMundial : MonoBehaviour
             return;
         }
 
-        filtrosAplicados = (nivel, ObtenerTiempoMinimo(), d, e, g);
+        // Upd reutiliza estos valores aunque cambie la seleccion en pantalla.
+        filtrosAplicados = (nivel, ObtenerTiempoMinimo(), d, e, g, dificultadSeleccionada);
         ActualizarRanking();
     }
 
@@ -433,7 +460,7 @@ public class RankingMundial : MonoBehaviour
         try
         {
             var respuesta = await RankingV3Cliente.Consultar(filtro.nivel, filtro.minimo,
-                filtro.discos, filtro.eventos, filtro.generadores);
+                filtro.discos, filtro.eventos, filtro.generadores, filtro.dificultad);
             if (this == null || solicitud != consulta) return;
             if (respuesta?.resultados == null)
             {

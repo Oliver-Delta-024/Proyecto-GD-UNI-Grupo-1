@@ -29,7 +29,7 @@ public static class RankingV3Cliente
     private class Normal
     {
         public string modo = "normal", nombre, run_id;
-        public int tiempo, nivel;
+        public int tiempo, nivel, dificultad;
     }
 
     [Serializable]
@@ -53,7 +53,8 @@ public static class RankingV3Cliente
 
     public enum ResultadoRegistro { Error, Procesado, SoloLocal }
 
-    public static async Task<ResultadoRegistro> Registrar(string nombre, int tiempo, string nivel, string id)
+    public static async Task<ResultadoRegistro> Registrar(string nombre, int tiempo, string nivel, string id,
+        Dificultad dificultad = Dificultad.Normal)
     {
         if (!RegistroHabilitado || tiempo <= 0 || string.IsNullOrWhiteSpace(nombre) ||
             !Guid.TryParseExact(id, "D", out _) || id[14] != '4' || "89abAB".IndexOf(id[19]) < 0)
@@ -72,9 +73,10 @@ public static class RankingV3Cliente
         else
         {
             int numero = NumeroNivel(nivel);
-            if (numero == 0) return ResultadoRegistro.Error;
+            if (numero == 0 || (int)dificultad < 1 || (int)dificultad > 4) return ResultadoRegistro.Error;
             cuerpo = JsonUtility.ToJson(new Normal {
-                nombre = nombre, tiempo = tiempo, run_id = id, nivel = numero
+                nombre = nombre, tiempo = tiempo, run_id = id, nivel = numero,
+                dificultad = (int)dificultad,
             });
         }
 
@@ -108,7 +110,7 @@ public static class RankingV3Cliente
     }
 
     public static async Task<RankingOnline.RespuestaRanking> Consultar(string nivel, int minimo,
-        int? discos, int? eventos, int? generadores)
+        int? discos, int? eventos, int? generadores, int dificultad = 2)
     {
         bool personalizado = nivel == "Personalizado";
         string ruta = personalizado ? "mostrar-ranking-especiales-v3" : "mostrar-ranking-normales-v3";
@@ -120,11 +122,16 @@ public static class RankingV3Cliente
             if (eventos.HasValue) query += "&eventos=" + eventos.Value;
             if (generadores.HasValue) query += "&generadores=" + generadores.Value;
         }
-        else if (nivel != "Todos")
+        else
         {
-            int numero = NumeroNivel(nivel);
-            if (numero == 0) return null;
-            query += "&nivel=" + numero;
+            if (dificultad < 1 || dificultad > 4) return null;
+            query += "&dificultad=" + dificultad;
+            if (nivel != "Todos")
+            {
+                int numero = NumeroNivel(nivel);
+                if (numero == 0) return null;
+                query += "&nivel=" + numero;
+            }
         }
 #if UNITY_EDITOR && OVERDISC_LAB
         return await Enviar<RankingOnline.RespuestaRanking>(ruta + query);
